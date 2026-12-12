@@ -1,0 +1,54 @@
+---
+title: The Future of Allicord & Allidroid
+description: Discord's native Rust rewrite (Project Phoenix) drops Electron and React Native, breaking existing client mods and raising security risks from fake custom clients.
+date: 2026-11-07T20:37:16Z
+updated: 2026-11-07T21:55:26Z
+authors: [itzflibat]
+tag: Allicord
+cover: /news/future-of-allicord-and-allidroid/cover.png
+coverAlt: 'The headline "What a native rewrite means for client mods" beside a desktop window and a phone whose Allicord plugins are switching off.'
+---
+
+## Discord's Rust Rewrite
+
+Discord recently teased a complete native rewrite of their desktop and mobile apps, moving away from their current frameworks to a highly optimized Rust architecture. While nothing is confirmed to happen yet, this is a massive win for the platform's performance and RAM usage. However, it brings major changes for the client modding community.
+
+> [!NOTE]
+> **Update:** Shortly after this announcement, Discord officially unveiled the rewrite as **Project Phoenix** in [Rebuilding Discord in Rust | Project Phoenix](https://www.youtube.com/watch?v=y1PDr15raAA), confirming several key details:
+>
+> - **Confirmed architecture:** Both Electron (desktop) and React Native (mobile) are being replaced, mobile will keep a native UI while sharing core Rust app code with desktop.
+> - **Performance gains:** The new Rust client boots in under a second without a loading screen and uses a fraction of the RAM.
+> - **Gradual rollout:** Discord plans to test Project Phoenix with **a few hundred users** first before a wider public release, meaning existing mods will keep working until the new client rolls out broadly.
+
+<iframe
+	src="https://www.youtube.com/embed/y1PDr15raAA"
+	title="Rebuilding Discord in Rust | Project Phoenix"
+	style={{
+		width: '100%',
+		aspectRatio: '16 / 9',
+		border: 0,
+		borderRadius: '0.5rem',
+	}}
+	allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+	referrerPolicy="strict-origin-when-cross-origin"
+	allowFullScreen
+/>
+
+If Discord goes through with this change, all current Discord mods will completely break and stop existing, including Allicord, Allidroid, Vencord, BetterDiscord, and Vesktop.
+
+The new app drops Electron/React Native which is what makes the modifications possible. Because of this, all client mods will lose their ability to function as the new native app will be considerably more difficult to modify. Because of that, it is very likely that no new mods will be created for a long time and some may even be completely impossible now.
+
+## Security Warning: The Malware & Scam Epidemic
+
+> [!WARNING]
+> With the native Rust client dropping, bad actors will begin to flood the modding community with scams. Do **not** blindly trust third-party custom clients or "early rewrites."
+
+Writing an independent client from scratch is completely different from injecting code. Discord's gateway telemetry is extremely aggressive. If you use a scratch-built client, a single mismatched header or wrong fingerprint will flag your account and get you permanently banned as a self-bot.
+
+### What to Strictly Avoid
+
+- Random YouTube/TikTok guides with direct download links.
+- Pre-compiled binaries (`.exe` / `.apk`) from closed Discord servers.
+- Any project claiming "instant zero-day mod support." (If the top mod devs say it will take months, a random dev hasn't magically solved it).
+
+Stay safe, don’t risk your accounts, and we will keep you updated as this situation develops!

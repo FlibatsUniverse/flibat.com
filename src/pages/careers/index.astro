@@ -1,0 +1,413 @@
+---
+import { getCollection } from 'astro:content';
+
+import Icon from '@/components/Icons/Icon.astro';
+import LinkButton from '@/components/LinkButton.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import Layout from '@/layouts/Layout.astro';
+
+const roles = (await getCollection('careers')).sort((a, b) => a.data.title.localeCompare(b.data.title));
+const teams = [...new Set(roles.map((role) => role.data.team))].sort();
+const types = [...new Set(roles.map((role) => role.data.type))].sort();
+
+// Drawn from what our open roles actually offer.
+const reasons = [
+	{
+		icon: 'Map/map-pin-fill',
+		title: 'Remote and flexible',
+		description: 'Work from anywhere, and take a leave of absence whenever real life comes first.',
+	},
+	{
+		icon: 'Map/rocket-2-fill',
+		title: 'See things first',
+		description: 'Try new features before they are released and help shape them with your feedback.',
+	},
+	{
+		icon: 'Others/graduation-cap-fill',
+		title: 'Real experience',
+		description: 'Build skills in community management, leadership and moderation, with training to start.',
+	},
+	{
+		icon: 'Business/calendar-check-fill',
+		title: 'Room to grow',
+		description: 'Clear ranks and promotion paths reward the people who put in the work.',
+	},
+];
+---
+
+<Layout
+	title="Careers"
+	description="Open roles at Flibat's Universe. Help us build Aerolith and look after our community."
+	breadcrumbs={[['Careers', '/careers']]}>
+	<div class="page">
+		<PageHeader
+			title="Careers"
+			subtitle="Join the people building Aerolith and looking after the community around it."
+		/>
+
+		<section class="roles-section" aria-labelledby="roles">
+			<h2 id="roles" class="sr-only">
+				Open roles
+			</h2>
+
+			{roles.length > 0 ? (
+				<>
+					<div class="toolbar">
+						<label class="search">
+							<Icon name="System/search-fill" size={18} />
+							<span class="sr-only">Search roles</span>
+							<input type="search" placeholder="Search by role or keyword" data-role-search autocomplete="off" />
+						</label>
+						<label class="select">
+							<span class="sr-only">Team</span>
+							<select data-role-filter="team">
+								<option value="">All teams</option>
+								{teams.map((team) => (
+									<option value={team}>{team}</option>
+								))}
+							</select>
+						</label>
+						<label class="select">
+							<span class="sr-only">Type</span>
+							<select data-role-filter="type">
+								<option value="">All types</option>
+								{types.map((type) => (
+									<option value={type}>{type}</option>
+								))}
+							</select>
+						</label>
+					</div>
+					<p class="count" aria-live="polite" data-role-count>
+						{roles.length} open {roles.length === 1 ? 'role' : 'roles'}
+					</p>
+
+					<ul class="roles">
+						{roles.map(({ id, data }) => (
+							<li
+								data-role
+								data-team={data.team}
+								data-type={data.type}
+								data-text={`${data.title} ${data.description} ${data.team} ${data.location}`.toLowerCase()}>
+								<a href={`/careers/${id}`}>
+									<div>
+										<h3>{data.title}</h3>
+										<p>{data.description}</p>
+									</div>
+									<div class="meta">
+										<span>
+											<Icon name="Map/map-pin-fill" size={14} /> {data.location}
+										</span>
+										<span>
+											<Icon name="Business/briefcase-4-fill" size={14} /> {data.team}
+										</span>
+										<span>
+											<Icon name="System/time-fill" size={14} /> {data.type}
+										</span>
+									</div>
+									<Icon name="Arrows/arrow-right-s-fill" size={20} class="chevron" />
+								</a>
+							</li>
+						))}
+					</ul>
+					<p class="empty" data-role-empty hidden>
+						No roles match.{' '}
+						<button type="button" data-role-clear>
+							Clear filters
+						</button>
+					</p>
+				</>
+			) : (
+				<p class="empty">There are no open roles right now.</p>
+			)}
+
+			<div class="later">
+				<div>
+					<h3>Do not see a role for you?</h3>
+					<p>New roles are announced in our Discord server first.</p>
+				</div>
+				<LinkButton href="/discord" size="small">
+					<Icon name="Logos/discord-fill" size={16} /> Join our Discord
+				</LinkButton>
+			</div>
+		</section>
+
+		<section class="section">
+			<p class="p-overline">Why join us</p>
+			<h2>A small team where your work shows</h2>
+			<div class="reasons">
+				{reasons.map(({ icon, title, description }) => (
+					<div class="reason">
+						<h3>
+							<Icon name={icon} size={20} />
+							{title}
+						</h3>
+						<p>{description}</p>
+					</div>
+				))}
+			</div>
+		</section>
+	</div>
+</Layout>
+
+<script>
+	// Search and filters for the role list. Without JavaScript every role simply stays listed.
+	const search = document.querySelector<HTMLInputElement>('[data-role-search]');
+	const filters = [...document.querySelectorAll<HTMLSelectElement>('[data-role-filter]')];
+	const roles = [...document.querySelectorAll<HTMLElement>('[data-role]')];
+	const count = document.querySelector('[data-role-count]');
+	const empty = document.querySelector<HTMLElement>('[data-role-empty]');
+
+	function update() {
+		const words = (search?.value ?? '').toLowerCase().split(/\s+/).filter(Boolean);
+		let shown = 0;
+		for (const role of roles) {
+			const matches =
+				words.every((word) => role.dataset.text?.includes(word)) &&
+				filters.every((filter) => !filter.value || role.dataset[filter.dataset.roleFilter ?? ''] === filter.value);
+			role.hidden = !matches;
+			if (matches) shown++;
+		}
+		if (count) count.textContent = `${shown} open ${shown === 1 ? 'role' : 'roles'}`;
+		if (empty) empty.hidden = shown > 0;
+	}
+
+	search?.addEventListener('input', update);
+	for (const filter of filters) filter.addEventListener('change', update);
+	document.querySelector('[data-role-clear]')?.addEventListener('click', () => {
+		if (search) search.value = '';
+		for (const filter of filters) filter.value = '';
+		update();
+	});
+</script>
+
+<style>
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+
+	.section {
+		padding-top: 5rem;
+	}
+
+	.section h2 {
+		margin-top: 0.5rem;
+		font-size: clamp(1.75rem, 4vw, 2.5rem);
+	}
+
+	.reasons {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 1rem;
+		margin-top: 2.5rem;
+	}
+
+	.reason {
+		padding: 1.5rem;
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-xl);
+		background: var(--bg-surface);
+	}
+
+	.reason h3 {
+		display: flex;
+		align-items: center;
+		gap: 0.625rem;
+		font-size: 1rem;
+	}
+
+	.reason h3 :global(svg) {
+		flex-shrink: 0;
+		color: var(--text-secondary);
+	}
+
+	.reason p {
+		margin-top: 0.6rem;
+		color: var(--text-secondary);
+		font-size: 0.9375rem;
+	}
+
+	.toolbar {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		margin-top: 2rem;
+	}
+
+	.search {
+		display: flex;
+		flex: 1;
+		align-items: center;
+		gap: 0.5rem;
+		min-width: 14rem;
+		padding: 0 0.9rem;
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-md);
+		background: var(--bg-surface);
+		color: var(--text-muted);
+	}
+
+	.search:focus-within {
+		border-color: var(--border-strong);
+	}
+
+	.search input {
+		flex: 1;
+		min-width: 0;
+		padding: 0.7rem 0;
+		border: 0;
+		outline: 0;
+		background: none;
+		color: var(--text-primary);
+		font: inherit;
+	}
+
+	.select select {
+		height: 100%;
+		padding: 0.6rem 0.75rem;
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-md);
+		background: var(--bg-surface);
+		color: var(--text-primary);
+		font: inherit;
+	}
+
+	.count {
+		margin-top: 1.25rem;
+		color: var(--text-secondary);
+		font-size: 0.9375rem;
+	}
+
+	.roles {
+		display: grid;
+		gap: 0.75rem;
+		margin: 0.75rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.roles a {
+		display: grid;
+		grid-template-columns: 1fr auto auto;
+		align-items: center;
+		gap: 1.5rem;
+		padding: 1.25rem 1.5rem;
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-xl);
+		background: var(--bg-surface);
+		color: var(--text-primary);
+		text-decoration: none;
+		transition:
+			border-color 0.2s ease,
+			transform 0.2s ease;
+	}
+
+	.roles a:hover {
+		border-color: var(--border-strong);
+		transform: translateY(-2px);
+		color: var(--text-primary);
+	}
+
+	.roles p {
+		margin-top: 0.25rem;
+		color: var(--text-secondary);
+		font-size: 0.9375rem;
+	}
+
+	.meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem 1rem;
+		color: var(--text-muted);
+		font-size: 0.8125rem;
+	}
+
+	.meta span {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+	}
+
+	.roles :global(.chevron) {
+		color: var(--text-muted);
+	}
+
+	.empty {
+		margin-top: 1rem;
+		padding: 2.5rem 1rem;
+		border: 1px dashed var(--border-subtle);
+		border-radius: var(--radius-xl);
+		color: var(--text-secondary);
+		text-align: center;
+	}
+
+	.empty button {
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--accent);
+		font: inherit;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.later {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		margin-top: 2.5rem;
+		padding: 1.5rem;
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-xl);
+	}
+
+	.later h3 {
+		font-size: 1.0625rem;
+	}
+
+	.later p {
+		margin-top: 0.25rem;
+		color: var(--text-secondary);
+		font-size: 0.9375rem;
+	}
+
+	@media (max-width: 1000px) {
+		.reasons {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (max-width: 720px) {
+		.roles a {
+			grid-template-columns: 1fr auto;
+		}
+
+		.meta {
+			grid-row: 2;
+		}
+	}
+
+	@media (max-width: 560px) {
+		.reasons {
+			grid-template-columns: 1fr;
+		}
+
+		.search {
+			flex-basis: 100%;
+		}
+
+		.select {
+			flex: 1;
+		}
+
+		.select select {
+			width: 100%;
+		}
+	}
+</style>

@@ -1,0 +1,19 @@
+---
+import PageHeader from '@/components/PageHeader.astro';
+import StoreBrowser from '@/components/store/StoreBrowser.svelte';
+import Layout from '@/layouts/Layout.astro';
+import { fetchCatalog, safely } from '@/lib/store/fourthwall';
+import { EMPTY_CATALOG } from '@/lib/store/types';
+
+const catalog = await safely(fetchCatalog, EMPTY_CATALOG);
+---
+
+<Layout
+	title="Merch"
+	description="Official Flibat's Universe merch. Search, filter, save favorites and check out securely."
+	breadcrumbs={[['Merch', '/merch']]}>
+	<div class="page">
+		<PageHeader title="Merch" subtitle="Official Flibat's Universe gear. Prices are in U.S. dollars." />
+		<StoreBrowser client:load catalog={catalog} />
+	</div>
+</Layout>

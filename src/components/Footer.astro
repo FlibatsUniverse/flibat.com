@@ -1,0 +1,243 @@
+---
+import { getCollection } from 'astro:content';
+
+import FlickeringGrid from './FlickeringGrid.svelte';
+import Icon from './Icons/Icon.astro';
+import Logo from './Logo.astro';
+import ThemeToggle from './ThemeToggle.svelte';
+
+const year = new Date().getFullYear();
+
+const groups = [
+	{
+		heading: 'Products',
+		links: [
+			['Aerolith', '/app'],
+			['Alliance', '/alliance'],
+			['Monolith', '/monolith'],
+			['All projects', '/projects'],
+		],
+	},
+	{
+		heading: 'Company',
+		links: [
+			['News', '/news'],
+			['Merch', '/merch'],
+			['FAQ', '/faq'],
+			['Careers', '/careers'],
+			['Contact', '/contact'],
+			['Source code', '/source'],
+			['Security', 'https://github.com/FlibatsUniverse/flibat.com/security'],
+		],
+	},
+	{
+		heading: 'Community',
+		links: [
+			['Discord', '/discord'],
+			['GitHub', '/github'],
+			['Bluesky', '/bluesky'],
+			['Twitter', '/twitter'],
+		],
+	},
+];
+
+// Every document in src/content/legal/, so a new one shows up here on its own.
+const legal = (await getCollection('legal'))
+	.sort((a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title))
+	.map((page) => [page.data.short ?? page.data.title, `/legal/${page.id}`]);
+---
+
+<footer>
+	<div class="band" aria-hidden="true">
+		<FlickeringGrid client:only="svelte" color="var(--text-muted)" maxOpacity={0.4} flickerChance={0.15} />
+	</div>
+
+	<div class="page">
+		<div class="rule"></div>
+		<div class="top">
+			<div class="about">
+				<a href="/" class="brand">
+					<Logo size={28} />
+					<span>Flibat's Universe</span>
+				</a>
+				<p>The everything app. One app for every possibility.</p>
+				<p class="fine">
+					This site is <a href="/source">open source</a> under the AGPL-3.0.
+				</p>
+			</div>
+
+			<nav class="groups" aria-label="Footer">
+				{groups.map(({ heading, links }) => (
+					<div>
+						<h3>{heading}</h3>
+						<ul>
+							{links.map(([label, href]) => (
+								<li>
+									<a href={href}>{label}</a>
+								</li>
+							))}
+						</ul>
+					</div>
+				))}
+			</nav>
+		</div>
+
+		<div class="rule"></div>
+		<div class="bottom">
+			<div class="row">
+				<span>&copy; {year} flibat.com</span>
+				{legal.map(([label, href]) => (
+					<a href={href}>{label}</a>
+				))}
+				<a href="/legal/cookies" data-cookie-settings>
+					Cookie settings
+				</a>
+			</div>
+			<div class="row">
+				<ThemeToggle client:only="svelte">
+					<Icon slot="light" name="Weather/sun-fill" size={16} />
+					<Icon slot="dark" name="Weather/moon-fill" size={16} />
+					<Icon slot="system" name="Device/computer-fill" size={16} />
+				</ThemeToggle>
+			</div>
+		</div>
+	</div>
+</footer>
+
+<style>
+	footer {
+		position: relative;
+		isolation: isolate;
+		margin-top: auto;
+		padding-bottom: 2rem;
+	}
+
+	.band {
+		position: relative;
+		height: 7rem;
+		overflow: hidden;
+		mask-image: linear-gradient(to bottom, transparent, black 60%);
+	}
+
+	.rule {
+		height: 1px;
+		background: var(--border-subtle);
+	}
+
+	.top {
+		display: grid;
+		grid-template-columns: 1fr 1.6fr;
+		gap: 2.5rem;
+		padding-block: 2.5rem;
+	}
+
+	.about {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+	}
+
+	.brand {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.6rem;
+		width: fit-content;
+		color: var(--text-primary);
+		font-size: 1.0625rem;
+		font-weight: 650;
+		text-decoration: none;
+	}
+
+	.brand :global(svg) {
+		color: var(--accent);
+	}
+
+	.about p {
+		color: var(--text-secondary);
+		font-size: 0.9375rem;
+	}
+
+	/* The tagline stays on one line wherever it fits. */
+	@media (min-width: 480px) {
+		.about p:first-of-type {
+			white-space: nowrap;
+		}
+	}
+
+	.about .fine {
+		color: var(--text-muted);
+		font-size: 0.8125rem;
+	}
+
+	.fine a {
+		color: var(--text-secondary);
+	}
+
+	.groups {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 1.5rem;
+	}
+
+	h3 {
+		margin-bottom: 0.5rem;
+		color: var(--text-primary);
+		font-size: 0.875rem;
+		font-weight: 550;
+		letter-spacing: 0;
+	}
+
+	ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	ul a,
+	.bottom a {
+		color: var(--text-secondary);
+		font-size: 0.875rem;
+		line-height: 1.75rem;
+		text-decoration: none;
+		transition: color 0.15s ease;
+	}
+
+	ul a:hover,
+	.bottom a:hover {
+		color: var(--text-primary);
+	}
+
+	.bottom {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem 2rem;
+		padding-top: 1.25rem;
+	}
+
+	.row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.25rem 1.25rem;
+		color: var(--text-muted);
+		font-size: 0.875rem;
+	}
+
+	.bottom a {
+		font-size: 0.8125rem;
+	}
+
+	@media (max-width: 800px) {
+		.top {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	@media (max-width: 480px) {
+		.groups {
+			grid-template-columns: 1fr 1fr;
+		}
+	}
+</style>

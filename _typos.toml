@@ -1,0 +1,12 @@
+[files]
+extend-exclude = [
+  "**/node_modules/",
+  "**/dist/",
+  "**/.astro/",
+  "**/.nuxt/",
+  "**/.next/",
+  "bun.lock",
+]
+
+[default.extend-words]
+consts = "consts"

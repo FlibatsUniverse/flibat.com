@@ -1,0 +1,77 @@
+---
+/** A box in a page's sidebar. With `links` it lists them, marking the current page. */
+export interface Props {
+	title?: string;
+	links?: { label: string; href: string }[];
+	/** `contents` for a quieter, label-style title, as on a list of sections. */
+	kind?: 'card' | 'contents';
+}
+
+const { title, links, kind = 'card' } = Astro.props;
+const here = Astro.url.pathname.replace(/\.html$/, '');
+---
+
+<section class:list={['side-card', kind]}>
+	{title && (kind === 'contents' ? <p class="label">{title}</p> : <h2>{title}</h2>)}
+	{links && (
+		<ul>
+			{links.map((link) => (
+				<li>
+					<a href={link.href} aria-current={link.href === here ? 'page' : undefined}>
+						{link.label}
+					</a>
+				</li>
+			))}
+		</ul>
+	)}
+	<slot />
+</section>
+
+<style>
+	.side-card {
+		padding: 1.25rem 1.5rem;
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-xl);
+	}
+
+	.card {
+		background: var(--bg-surface);
+	}
+
+	h2 {
+		margin-bottom: 0.75rem;
+		font-size: 1.0625rem;
+	}
+
+	.label {
+		margin-bottom: 0.75rem;
+		color: var(--text-muted);
+		font-size: 0.75rem;
+		font-weight: 600;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+	}
+
+	ul {
+		display: grid;
+		gap: 0.45rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	a {
+		color: var(--text-secondary);
+		font-size: 0.9375rem;
+		text-decoration: none;
+	}
+
+	a:hover,
+	a[aria-current] {
+		color: var(--text-primary);
+	}
+
+	a[aria-current] {
+		font-weight: 600;
+	}
+</style>

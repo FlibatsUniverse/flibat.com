@@ -1,0 +1,71 @@
+---
+/**
+ * Reading pages at full page width: the text keeps a comfortable line length in the main column
+ * and a sticky sidebar holds contents, actions or links. On narrow screens the sidebar goes first,
+ * unless `asideLast` is set.
+ */
+export interface Props {
+	asideLast?: boolean;
+}
+
+const { asideLast = false } = Astro.props;
+---
+
+<div class:list={['side-layout', { 'aside-last': asideLast }]}>
+	<aside class="side">
+		<slot name="aside" />
+	</aside>
+	<div class="main">
+		<slot />
+	</div>
+</div>
+
+<style>
+	.side-layout {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 19rem;
+		gap: 3rem;
+		margin-top: 2.5rem;
+	}
+
+	.main {
+		grid-row: 1;
+		grid-column: 1;
+		min-width: 0;
+	}
+
+	.side {
+		position: sticky;
+		top: 5.5rem;
+		display: grid;
+		grid-row: 1;
+		grid-column: 2;
+		align-self: start;
+		gap: 1rem;
+	}
+
+	.main :global(h2) {
+		scroll-margin-top: 5rem;
+	}
+
+	@media (max-width: 960px) {
+		.side-layout {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 2rem;
+		}
+
+		.main,
+		.side {
+			grid-row: auto;
+			grid-column: auto;
+		}
+
+		.side {
+			position: static;
+		}
+
+		.aside-last .side {
+			order: 1;
+		}
+	}
+</style>

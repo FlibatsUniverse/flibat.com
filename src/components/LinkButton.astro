@@ -1,0 +1,67 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+export interface Props extends HTMLAttributes<'a'> {
+	href: string;
+	variant?: 'primary' | 'secondary';
+	size?: 'small' | 'large';
+}
+
+const { variant = 'secondary', size = 'large', class: className, ...attributes } = Astro.props;
+---
+
+<a class:list={['button', variant, size, className]} {...attributes}>
+	<slot />
+</a>
+
+<style>
+	.button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		border: 1px solid var(--border-strong);
+		border-radius: var(--radius-lg);
+		background: var(--bg-surface);
+		color: var(--text-primary);
+		font-weight: 600;
+		text-decoration: none;
+		white-space: nowrap;
+		transition:
+			background 0.15s ease,
+			border-color 0.15s ease,
+			transform 0.15s ease;
+	}
+
+	.button:hover {
+		background: var(--bg-hover);
+		color: var(--text-primary);
+	}
+
+	.button:active {
+		transform: translateY(1px);
+	}
+
+	.primary {
+		background: var(--accent);
+		border-color: var(--accent);
+		color: var(--accent-fg);
+	}
+
+	.primary:hover {
+		background: var(--accent-hover);
+		border-color: var(--accent-hover);
+		color: var(--accent-fg);
+	}
+
+	.large {
+		padding: 0.8rem 1.4rem;
+		font-size: 1rem;
+	}
+
+	.small {
+		padding: 0.4rem 0.85rem;
+		font-size: 0.875rem;
+		border-radius: var(--radius-md);
+	}
+</style>

@@ -1,0 +1,93 @@
+---
+import Icon from '@/components/Icons/Icon.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import Layout from '@/layouts/Layout.astro';
+
+const ways = [
+	{
+		icon: 'Logos/discord-fill',
+		title: 'Discord',
+		description: 'The fastest way to reach the team and the community.',
+		href: '/discord',
+		label: 'Join our Discord',
+	},
+	{
+		icon: 'Business/mail-fill',
+		title: 'Email',
+		description: 'For support, legal, privacy and DMCA requests. Put the topic in the subject line.',
+		href: 'mailto:support@flibat.com',
+		label: 'support@flibat.com',
+	},
+	{
+		icon: 'System/shield-keyhole-fill',
+		title: 'Security',
+		description: 'Report vulnerabilities privately through GitHub, never in a public issue.',
+		href: 'https://github.com/FlibatsUniverse/flibat.com/security',
+		label: 'Report a vulnerability',
+	},
+];
+---
+
+<Layout
+	title="Contact"
+	description="How to reach Flibat's Universe for support, legal requests and security reports."
+	breadcrumbs={[['Contact', '/contact']]}>
+	<div class="page">
+		<PageHeader title="Contact" subtitle="Pick whichever suits your question." />
+		<div class="ways">
+			{ways.map(({ icon, title, description, href, label }) => (
+				<div class="way">
+					<div class="icon">
+						<Icon name={icon} size={22} />
+					</div>
+					<h3>{title}</h3>
+					<p>{description}</p>
+					<a href={href}>{label}</a>
+				</div>
+			))}
+		</div>
+	</div>
+</Layout>
+
+<style>
+	.ways {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1rem;
+		margin-top: 2.5rem;
+	}
+
+	.way {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		padding: 1.5rem;
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-xl);
+		background: var(--bg-surface);
+	}
+
+	.icon {
+		display: inline-flex;
+		align-self: flex-start;
+		margin-bottom: 0.25rem;
+		color: var(--text-secondary);
+	}
+
+	p {
+		color: var(--text-secondary);
+		font-size: 0.9375rem;
+		flex: 1;
+	}
+
+	a {
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	@media (max-width: 800px) {
+		.ways {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

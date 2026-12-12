@@ -1,0 +1,206 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+
+import Icon from '@/components/Icons/Icon.astro';
+import LinkButton from '@/components/LinkButton.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import SideCard from '@/components/SideCard.astro';
+import SideLayout from '@/components/SideLayout.astro';
+import Layout from '@/layouts/Layout.astro';
+
+// Only the addresses come from getStaticPaths. The dev server keeps what it returns, so the page reads its
+// content itself on every request, and saved changes show up without a restart.
+export async function getStaticPaths() {
+	const roles = await getCollection('careers');
+	return roles.map((entry) => ({ params: { slug: entry.id } }));
+}
+
+const entry = await getEntry('careers', Astro.params.slug ?? '');
+if (!entry) return Astro.rewrite('/404');
+const { Content, headings } = await render(entry);
+const { title, description, team, type, location } = entry.data;
+const sections = headings.filter((heading) => heading.depth === 2);
+const facts = [
+	{ icon: 'Business/briefcase-4-fill', label: 'Team', value: team },
+	{ icon: 'System/time-fill', label: 'Type', value: type },
+	{ icon: 'Map/map-pin-fill', label: 'Location', value: location },
+];
+---
+
+<Layout
+	{title}
+	{description}
+	breadcrumbs={[
+		['Careers', '/careers'],
+		[title, `/careers/${entry.id}`],
+	]}>
+	<div class="page">
+		<PageHeader
+			{title}
+			overline={team}
+			subtitle={description}
+			crumbs={[{ label: 'Careers', href: '/careers' }, { label: title }]}>
+			<div class="meta">
+				{facts.map(({ icon, value }) => (
+					<span>
+						<Icon name={icon} size={16} /> {value}
+					</span>
+				))}
+			</div>
+		</PageHeader>
+
+		<SideLayout>
+			<Fragment slot="aside">
+				<SideCard title="Apply for this role">
+					<dl>
+						{facts.map(({ icon, label, value }) => (
+							<div>
+								<dt>
+									<Icon name={icon} size={16} /> {label}
+								</dt>
+								<dd>{value}</dd>
+							</div>
+						))}
+					</dl>
+					<LinkButton href="/discord" variant="primary" class="apply">
+						<Icon name="Logos/discord-fill" size={18} /> Apply on Discord
+					</LinkButton>
+					<p class="note">Applications are handled on Discord.</p>
+					<button type="button" class="share" data-copy-link>
+						<Icon name="Business/links-fill" size={16} />
+						<span data-copy-label>Copy link to this role</span>
+					</button>
+				</SideCard>
+
+				{sections.length > 0 && (
+					<SideCard
+						title="On this page"
+						kind="contents"
+						links={sections.map((heading) => ({ label: heading.text, href: `#${heading.slug}` }))}
+					/>
+				)}
+			</Fragment>
+
+			<article class="markdown">
+				<Content />
+			</article>
+		</SideLayout>
+
+		<a class="back" href="/careers#roles">
+			<Icon name="Arrows/arrow-left-s-fill" size={18} /> See all open roles
+		</a>
+	</div>
+</Layout>
+
+<script>
+	const button = document.querySelector<HTMLButtonElement>('[data-copy-link]');
+	const label = button?.querySelector('[data-copy-label]');
+	button?.addEventListener('click', async () => {
+		try {
+			await navigator.clipboard.writeText(location.href.split('#')[0] ?? location.href);
+			if (label) label.textContent = 'Link copied';
+			setTimeout(() => {
+				if (label) label.textContent = 'Copy link to this role';
+			}, 2000);
+		} catch {
+			if (label) label.textContent = 'Could not copy the link';
+		}
+	});
+</script>
+
+<style>
+	.meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 1.25rem;
+		margin-top: 1.25rem;
+		color: var(--text-secondary);
+		font-size: 0.9375rem;
+	}
+
+	.meta span {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+	}
+
+	dl {
+		display: grid;
+		gap: 0.75rem;
+		margin: 0 0 1.25rem;
+	}
+
+	dl div {
+		display: flex;
+		justify-content: space-between;
+		gap: 1rem;
+		font-size: 0.9375rem;
+	}
+
+	dt {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		color: var(--text-muted);
+	}
+
+	dd {
+		margin: 0;
+		font-weight: 550;
+	}
+
+	.page :global(.apply) {
+		width: 100%;
+	}
+
+	.note {
+		margin-top: 0.75rem;
+		color: var(--text-muted);
+		font-size: 0.8125rem;
+		text-align: center;
+		white-space: nowrap;
+	}
+
+	.share {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.4rem;
+		width: 100%;
+		margin-top: 1rem;
+		padding: 0.6rem;
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-md);
+		background: none;
+		color: var(--text-secondary);
+		font: inherit;
+		font-size: 0.875rem;
+		cursor: pointer;
+	}
+
+	.share:hover {
+		border-color: var(--border-strong);
+		color: var(--text-primary);
+	}
+
+	.back {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25rem;
+		margin-top: 3rem;
+		color: var(--text-secondary);
+		font-weight: 550;
+		text-decoration: none;
+	}
+
+	.back:hover {
+		color: var(--text-primary);
+	}
+
+	/* The contents list is only useful beside the listing, so narrow screens skip it. */
+	@media (max-width: 960px) {
+		.page :global(.side-card.contents) {
+			display: none;
+		}
+	}
+</style>

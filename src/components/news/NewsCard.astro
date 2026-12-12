@@ -1,0 +1,75 @@
+---
+/** A post as a card: cover, then tag and date, then title. Used on the news page and under each post. */
+import { formatDate } from '@/data/news';
+import type { Post } from '@/lib/news';
+
+import NewsCover from './NewsCover.astro';
+
+export interface Props {
+	post: Post;
+}
+
+const { post } = Astro.props;
+const { title, tag, date, cover, coverAlt } = post.data;
+---
+
+<a class="card" href={`/news/${post.id}`}>
+	<NewsCover class="card-cover" src={cover} alt={coverAlt} {tag} />
+	<span class="meta">
+		<span class="tag">{tag}</span>
+		<time datetime={date.toISOString()}>{formatDate(date)}</time>
+	</span>
+	<span class="title">{title}</span>
+</a>
+
+<style>
+	.card {
+		display: block;
+		color: var(--text-primary);
+		text-decoration: none;
+	}
+
+	.card :global(.card-cover) {
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-xl);
+		transition: border-color 0.2s ease;
+	}
+
+	.card:hover :global(.card-cover) {
+		border-color: var(--border-strong);
+	}
+
+	.meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.25rem 0.75rem;
+		margin-top: 1rem;
+		color: var(--text-secondary);
+		font-size: 0.8125rem;
+	}
+
+	.tag {
+		font-size: 0.6875rem;
+		font-weight: 600;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+
+	.title {
+		display: block;
+		margin-top: 0.375rem;
+		font-size: 1.25rem;
+		font-weight: 600;
+		line-height: 1.4;
+		letter-spacing: -0.01em;
+		text-wrap: pretty;
+	}
+
+	.card:hover .title {
+		color: var(--text-primary);
+		text-decoration: underline;
+		text-decoration-color: var(--border-strong);
+		text-underline-offset: 4px;
+	}
+</style>

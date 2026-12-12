@@ -1,0 +1,11 @@
+---
+import ProductView from '@/components/store/ProductView.svelte';
+import Layout from '@/layouts/Layout.astro';
+---
+
+<!-- server.ts serves this page for products added after the last build. -->
+<Layout title="Merch" description="Official Flibat's Universe merch." noindex>
+	<div class="page">
+		<ProductView client:only="svelte" />
+	</div>
+</Layout>

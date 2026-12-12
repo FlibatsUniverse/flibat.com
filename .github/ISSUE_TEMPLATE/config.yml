@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Support and questions
+    url: https://discord.com/invite/XszKXdqaZP
+    about: Ask questions and get help in our Discord server.
+  - name: Security vulnerabilities
+    url: https://github.com/FlibatsUniverse/flibat.com/security/policy
+    about: Report vulnerabilities privately, never in a public issue.

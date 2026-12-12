@@ -1,0 +1,10 @@
+{
+	"name": "Flibat's Universe",
+	"short_name": "Flibat's Universe",
+	"description": "Official website of FlibatsUniverse, home of Aerolith and our other projects.",
+	"start_url": "/",
+	"display": "standalone",
+	"background_color": "#0a0a0f",
+	"theme_color": "#0a0a0f",
+	"icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

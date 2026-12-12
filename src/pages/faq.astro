@@ -1,0 +1,82 @@
+---
+import { getCollection, render } from 'astro:content';
+
+import Details from '@/components/Details.astro';
+import Icon from '@/components/Icons/Icon.astro';
+import LinkButton from '@/components/LinkButton.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import SideCard from '@/components/SideCard.astro';
+import SideLayout from '@/components/SideLayout.astro';
+import Layout from '@/layouts/Layout.astro';
+
+const faq = (await getCollection('faq')).sort((a, b) => a.data.order - b.data.order);
+
+const structuredData = {
+	'@context': 'https://schema.org',
+	'@type': 'FAQPage',
+	'mainEntity': faq.map((entry) => ({
+		'@type': 'Question',
+		'name': entry.data.title,
+		'acceptedAnswer': { '@type': 'Answer', 'text': entry.body ?? '' },
+	})),
+};
+---
+
+<Layout
+	title="FAQ"
+	description="Answers to the questions we hear most about Flibat's Universe, Aerolith and our projects."
+	breadcrumbs={[['FAQ', '/faq']]}>
+	<div class="page">
+		<PageHeader title="FAQ" subtitle="Questions we are asked often." />
+
+		<SideLayout asideLast>
+			<SideCard slot="aside" title="Still have questions?">
+				<p class="help">Ask in our Discord server or send us a message. We are happy to help.</p>
+				<div class="actions">
+					<LinkButton href="/discord" variant="primary">
+						<Icon name="Logos/discord-fill" size={18} /> Join our Discord
+					</LinkButton>
+					<LinkButton href="/contact">Contact us</LinkButton>
+				</div>
+			</SideCard>
+
+			<div class="questions">
+				{faq.map(async (entry) => {
+					const { Content } = await render(entry);
+					return (
+						<Details summary={entry.data.title} id={entry.id}>
+							<Content />
+						</Details>
+					);
+				})}
+			</div>
+		</SideLayout>
+	</div>
+	<script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+</Layout>
+
+<script>
+	const target = document.getElementById(location.hash.slice(1));
+	if (target instanceof HTMLDetailsElement) target.open = true;
+</script>
+
+<style>
+	.questions {
+		border-top: 1px solid var(--border-subtle);
+	}
+
+	.help {
+		color: var(--text-secondary);
+		font-size: 0.9375rem;
+	}
+
+	.actions {
+		display: grid;
+		gap: 0.5rem;
+		margin-top: 1.25rem;
+	}
+
+	.actions :global(a) {
+		justify-content: center;
+	}
+</style>

@@ -1,0 +1,148 @@
+---
+import '@/styles/prose.css';
+
+import { existsSync } from 'node:fs';
+
+import ContextMenu from '@/components/ContextMenu.svelte';
+import CookieNotice from '@/components/CookieNotice.svelte';
+import Footer from '@/components/Footer.astro';
+import NavBar from '@/components/NavBar.astro';
+import CartDrawer from '@/components/store/CartDrawer.svelte';
+import TitleTooltips from '@/components/TitleTooltips.svelte';
+
+export interface Props {
+	title?: string;
+	description: string;
+	opengraph?: boolean;
+	breadcrumbs?: [name: string, url: string][];
+	/** Keeps the page out of search results. */
+	noindex?: boolean;
+	/** The link preview image, as a path. Defaults to the site's own. */
+	image?: string;
+	/** Marks the page as a news post in link previews. */
+	article?: { published: Date; modified?: Date; tag: string };
+}
+
+const { title, description, opengraph = true, breadcrumbs, noindex = false, image = '/og.png', article } = Astro.props;
+/**
+ * The file in the repository that this page comes from, for "View source code" in the right-click
+ * menu. Legal documents and job listings point at their MDX file, since that is where their text is.
+ */
+function sourceFile(): string {
+	const pattern = Astro.routePattern;
+	const content: Record<string, [folder: string, id: string | undefined]> = {
+		'/legal/[slug]': ['legal', Astro.params.slug],
+		'/careers/[slug]': ['careers', Astro.params.slug],
+		'/news/[slug]': ['news', Astro.params.slug],
+		'/news/writers/[writer]': ['writers', Astro.params.writer],
+	};
+	const [folder, id] = content[pattern] ?? [];
+	const file = id && ['mdx', 'md'].map((extension) => `src/content/${folder}/${id}.${extension}`).find(existsSync);
+	if (file) return file;
+	const base = `src/pages${pattern === '/' ? '/index' : pattern}`;
+	return [`${base}.astro`, `${base}/index.astro`].find((file) => existsSync(file)) ?? 'src/pages';
+}
+
+const source = `https://github.com/FlibatsUniverse/flibat.com/blob/main/${sourceFile()}`;
+const fullTitle = title ? `${title} | Flibat's Universe` : "Flibat's Universe";
+
+const structuredData: object[] = [
+	{
+		'@context': 'https://schema.org',
+		'@type': 'Organization',
+		'name': "Flibat's Universe",
+		'url': Astro.site,
+		'logo': new URL('/favicon.svg', Astro.site),
+		'sameAs': [
+			'https://github.com/FlibatsUniverse',
+			'https://bsky.app/profile/corp.flibat.com',
+			'https://x.com/flibatsuniverse',
+		],
+	},
+];
+
+if (breadcrumbs) {
+	structuredData.push({
+		'@context': 'https://schema.org',
+		'@type': 'BreadcrumbList',
+		'itemListElement': breadcrumbs.map(([name, url], index) => ({
+			'@type': 'ListItem',
+			'position': index + 1,
+			'name': name,
+			'item': new URL(url, Astro.site).toString(),
+		})),
+	});
+}
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>{fullTitle}</title>
+		<meta name="description" content={description} />
+		{noindex && <meta name="robots" content="noindex" />}
+		<meta name="theme-color" content="#0a0a0f" />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<link rel="manifest" href="/site.webmanifest" />
+		<link rel="sitemap" href="/sitemap-index.xml" />
+		<link rel="alternate" type="application/rss+xml" title="Flibat's Universe News" href="/news/rss.xml" />
+		<link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).toString()} />
+		{opengraph && (
+			<>
+				<meta property="og:type" content={article ? 'article' : 'website'} />
+				{article && (
+					<>
+						<meta property="article:published_time" content={article.published.toISOString()} />
+						{article.modified && <meta property="article:modified_time" content={article.modified.toISOString()} />}
+						<meta property="article:section" content={article.tag} />
+					</>
+				)}
+				<meta property="og:site_name" content="Flibat's Universe" />
+				<meta property="og:title" content={title ?? "Flibat's Universe"} />
+				<meta property="og:description" content={description} />
+				<meta property="og:url" content={new URL(Astro.url.pathname, Astro.site).toString()} />
+				<meta property="og:image" content={new URL(image, Astro.site).toString()} />
+				<meta name="twitter:card" content="summary_large_image" />
+			</>
+		)}
+		<meta name="darkreader-lock" />
+		<meta name="source-file" content={source} />
+		<script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+		<script is:inline>
+			// Light, dark or, with nothing saved, the device's setting, as in Aerolith.
+			const system = matchMedia('(prefers-color-scheme: light)');
+			const apply = () => {
+				const stored = localStorage.theme;
+				const theme = stored === 'light' || stored === 'dark' ? stored : system.matches ? 'light' : 'dark';
+				document.documentElement.dataset.theme = theme;
+				document
+					.querySelector('meta[name="theme-color"]')
+					?.setAttribute('content', theme === 'light' ? '#ffffff' : '#0a0a0f');
+			};
+			apply();
+			system.addEventListener('change', apply);
+			addEventListener('themechange', apply);
+		</script>
+	</head>
+
+	<body>
+		<NavBar />
+		<main>
+			<slot />
+		</main>
+		<Footer />
+		<TitleTooltips client:only="svelte" />
+		<ContextMenu client:only="svelte" />
+		<CookieNotice client:only="svelte" />
+		<CartDrawer client:only="svelte" />
+	</body>
+</html>
+
+<style>
+	main {
+		flex: 1;
+		padding-bottom: 5rem;
+	}
+</style>

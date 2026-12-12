@@ -1,0 +1,334 @@
+---
+import AutoSizeGrid from '@/components/AutoSizeGrid.astro';
+import FlickeringGrid from '@/components/FlickeringGrid.svelte';
+import Icon from '@/components/Icons/Icon.astro';
+import LinkButton from '@/components/LinkButton.astro';
+import Logo from '@/components/Logo.astro';
+import ProjectCard from '@/components/ProjectCard.astro';
+import StoreGrid from '@/components/store/StoreGrid.svelte';
+import Layout from '@/layouts/Layout.astro';
+import { getProjects } from '@/lib/projects';
+import { fetchCatalog, safely } from '@/lib/store/fourthwall';
+import { EMPTY_CATALOG } from '@/lib/store/types';
+
+const features = [
+	{
+		icon: 'System/shield-keyhole-fill',
+		title: 'Encrypted just for you',
+		description: 'Your content is encrypted for you before it reaches our database.',
+	},
+	{
+		icon: 'Device/wifi-off-fill',
+		title: 'Works offline',
+		description: 'Opens from your device first and syncs once you are back online.',
+	},
+	{
+		icon: 'Communication/video-chat-fill',
+		title: 'Peer to peer calls',
+		description: 'Up to 8 people connect directly, with nothing extra to install.',
+	},
+	{
+		icon: 'Media/film-fill',
+		title: 'A video editor in your browser',
+		description: 'Cut, add effects and subtitles on a full timeline, no install needed.',
+	},
+	{
+		icon: 'Weather/flashlight-fill',
+		title: 'Automations without code',
+		description: 'Triggers, branches and HTTP requests do the busywork for you.',
+	},
+	{
+		icon: 'Weather/sparkling-fill',
+		title: 'One AI allowance everywhere',
+		description: 'Aria shares one allowance across Aerolith, Alliance and Discord.',
+	},
+];
+
+const merch = (await safely(fetchCatalog, EMPTY_CATALOG)).products.slice(0, 3);
+const featured = (await getProjects()).filter((project) => project.featured && project.name !== 'Aerolith');
+---
+
+<Layout description="Aerolith is the everything app. One app for every possibility, made by Flibat's Universe along with Allicord and our other projects.">
+	<div class="hero-band">
+		<div class="hero-grid">
+			<FlickeringGrid client:only="svelte" color="var(--text-muted)" maxOpacity={0.42} flickerChance={0.2} />
+		</div>
+		<header class="page hero">
+			<a class="badge" href="/app">
+				<Logo size={16} />
+				<span>Aerolith</span>
+				<span class="badge-divider" aria-hidden="true"></span>
+				<span class="badge-muted">The everything app</span>
+				<Icon name="Arrows/arrow-right-s-fill" size={16} />
+			</a>
+			<h1>One app for every possibility.</h1>
+			<p class="lead">One account for all of it, with as much privacy as we can give you.</p>
+			<LinkButton href="/projects" variant="primary" size="large" class="hero-cta">
+				See our projects
+			</LinkButton>
+		</header>
+	</div>
+
+	<section class="page section">
+		<p class="p-overline">Aerolith</p>
+		<h2>The everything app</h2>
+		<p class="section-lead">What sets Aerolith apart from everything else you use.</p>
+		<div class="features">
+			{features.map(({ icon, title, description }) => (
+				<div class="feature">
+					<h3>
+						<Icon name={icon} size={20} />
+						{title}
+					</h3>
+					<p>{description}</p>
+				</div>
+			))}
+		</div>
+	</section>
+
+	<section class="page section">
+		<p class="p-overline">Projects</p>
+		<h2>More from Flibat's Universe</h2>
+		<p class="section-lead">An API for everyone, a Discord client mod and the apps around it.</p>
+		<div class="projects">
+			{featured.map((project) => (
+				<ProjectCard {...project} />
+			))}
+		</div>
+		<a class="more" href="/projects">
+			See all projects <Icon name="Arrows/arrow-right-fill" size={16} />
+		</a>
+	</section>
+
+	<section class="page section">
+		<p class="p-overline">Merch</p>
+		<h2>Official merch</h2>
+		<p class="section-lead">Gear from Flibat's Universe, right here in our store.</p>
+		<div class="merch">
+			<StoreGrid client:load products={merch} limit={3} compact />
+		</div>
+		<a class="more" href="/merch">
+			See all merch <Icon name="Arrows/arrow-right-fill" size={16} />
+		</a>
+	</section>
+
+	<section class="page section">
+		<div class="community">
+			<div>
+				<h2>Come say hi</h2>
+				<p class="section-lead">Ask questions, share ideas and follow along with what we are building.</p>
+			</div>
+			<AutoSizeGrid>
+				<LinkButton href="/discord" variant="primary">
+					<Icon name="Logos/discord-fill" size={18} /> Join our Discord
+				</LinkButton>
+				<LinkButton href="/github">
+					<Icon name="Logos/github-fill" size={18} /> Follow on GitHub
+				</LinkButton>
+			</AutoSizeGrid>
+		</div>
+	</section>
+</Layout>
+
+<style>
+	.hero-band {
+		position: relative;
+		isolation: isolate;
+		overflow: hidden;
+	}
+
+	.hero-grid {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		mask-image: radial-gradient(ellipse 75% 70% at 50% 35%, black 10%, transparent 75%);
+	}
+
+	.hero {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
+		padding-block: 7.5rem 5rem;
+	}
+
+	.badge {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.35rem 0.75rem 0.35rem 0.6rem;
+		margin-bottom: 2rem;
+		border: 1px solid var(--border-subtle);
+		border-radius: 999px;
+		background: color-mix(in srgb, var(--bg-surface) 80%, transparent);
+		backdrop-filter: blur(8px);
+		color: var(--text-primary);
+		font-size: 0.8125rem;
+		font-weight: 550;
+		text-decoration: none;
+		transition:
+			border-color 0.15s ease,
+			background 0.15s ease;
+		animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+	}
+
+	.badge:hover {
+		border-color: var(--border-strong);
+		background: var(--bg-surface);
+	}
+
+	.badge :global(svg:first-child) {
+		color: var(--accent);
+	}
+
+	.badge :global(svg:last-child) {
+		color: var(--text-muted);
+		transition: transform 0.15s ease;
+	}
+
+	.badge:hover :global(svg:last-child) {
+		transform: translateX(2px);
+	}
+
+	.badge-divider {
+		width: 1px;
+		height: 0.875rem;
+		background: var(--border-strong);
+	}
+
+	.badge-muted {
+		color: var(--text-secondary);
+		font-weight: 450;
+	}
+
+	h1 {
+		white-space: nowrap;
+		font-size: min(5rem, calc((100vw - 2.5rem) / 14.5));
+		font-weight: 700;
+		letter-spacing: -0.045em;
+		line-height: 1.05;
+		animation: rise 0.8s 0.08s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+	}
+
+	.lead {
+		max-width: 38rem;
+		margin-top: 1.5rem;
+		color: var(--text-secondary);
+		font-size: 1.1875rem;
+		line-height: 1.55;
+		text-wrap: balance;
+		animation: rise 0.8s 0.18s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+	}
+
+	:global(.hero-cta) {
+		margin-top: 2.5rem;
+		animation: rise 0.8s 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+	}
+
+	.section {
+		padding-top: 5rem;
+	}
+
+	.section-lead {
+		margin-top: 0.75rem;
+		color: var(--text-secondary);
+		font-size: 1.0625rem;
+	}
+
+	.features {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 1rem;
+		margin-top: 2.5rem;
+	}
+
+	.feature {
+		padding: 1.5rem;
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-xl);
+		background: var(--bg-surface);
+	}
+
+	.feature h3 {
+		display: flex;
+		align-items: center;
+		gap: 0.625rem;
+	}
+
+	.feature h3 :global(svg) {
+		flex-shrink: 0;
+		color: var(--text-secondary);
+	}
+
+	.feature p {
+		margin-top: 0.625rem;
+		color: var(--text-secondary);
+		font-size: 0.9375rem;
+	}
+
+	.projects {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 1rem;
+		margin-top: 2.5rem;
+	}
+
+	.merch {
+		margin-top: 2.5rem;
+	}
+
+	.more {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		margin-top: 1.5rem;
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	.community {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 2rem;
+		padding: 2.5rem;
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-xl);
+		background: linear-gradient(135deg, var(--accent-soft), var(--bg-surface) 70%);
+	}
+
+	@media (max-width: 1000px) {
+		.features,
+		.projects {
+			grid-template-columns: repeat(2, 1fr);
+		}
+
+		.community {
+			flex-direction: column;
+			align-items: flex-start;
+		}
+	}
+
+	@media (max-width: 640px) {
+		.hero {
+			padding-block: 4.5rem 3.5rem;
+		}
+
+		.features,
+		.projects {
+			grid-template-columns: 1fr;
+		}
+
+		.community {
+			padding: 1.5rem;
+		}
+	}
+
+	@keyframes rise {
+		from {
+			opacity: 0;
+			transform: translateY(16px);
+			filter: blur(4px);
+		}
+	}
+</style>

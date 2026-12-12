@@ -1,0 +1,744 @@
+---
+import Icon from '@/components/Icons/Icon.astro';
+import LinkButton from '@/components/LinkButton.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import SideCard from '@/components/SideCard.astro';
+import SideLayout from '@/components/SideLayout.astro';
+import { projectSlug } from '@/data/projects';
+import Layout from '@/layouts/Layout.astro';
+import { getOpenSourceProjects, getRepositoryPage } from '@/lib/repository';
+
+// Only the addresses come from getStaticPaths. The page reads GitHub itself, so the dev server stays current.
+export async function getStaticPaths() {
+	const projects = await getOpenSourceProjects();
+	return projects.map((project) => ({ params: { name: projectSlug(project.name) } }));
+}
+
+const page = await getRepositoryPage(Astro.params.name ?? '');
+if (!page) return Astro.rewrite('/404');
+const { project, files, documents, languages, commit, commits } = page;
+const { name, description, repo, site, license, archived, stars = 0, forks = 0, topics = [], branch, empty } = project;
+
+const format = (date: Date, month: 'short' | 'long' = 'short') =>
+	date.toLocaleDateString('en-US', { month, day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const count = (value: number, one: string, many = `${one}s`) =>
+	`${value.toLocaleString('en-US')} ${value === 1 ? one : many}`;
+
+const ICONS: Record<string, string> = {
+	'readme': 'Document/book-open-line',
+	'contributing': 'User & Faces/team-line',
+	'license': 'Others/scales-3-line',
+	'security': 'System/shield-check-line',
+	'code-of-conduct': 'Health & Medical/heart-line',
+	'privacy-policy': 'System/lock-line',
+};
+const siteLabel = site?.replace(/^https?:\/\//, '').replace(/\/$/, '');
+---
+
+<Layout
+	title={name}
+	description={description}
+	breadcrumbs={[
+		['Projects', '/projects'],
+		[name, `/projects/${projectSlug(name)}`],
+	]}>
+	<div class="page">
+		<PageHeader
+			title={name}
+			subtitle={description}
+			crumbs={[{ label: 'Projects', href: '/projects' }, { label: name }]}>
+			<div class="header-row">
+				<ul class="badges">
+					<li>
+						<Icon name="Development/git-repository-line" size={16} /> Open source
+					</li>
+					{license && (
+						<li>
+							<Icon name="Others/scales-3-line" size={16} /> {license}
+						</li>
+					)}
+					{archived && (
+						<li class="archived">
+							<Icon name="Business/archive-line" size={16} /> Archived
+						</li>
+					)}
+				</ul>
+				<div class="actions">
+					{site && (
+						<LinkButton href={site} size="small" target="_blank" rel="noopener noreferrer">
+							<Icon name="Business/global-line" size={18} /> Website
+						</LinkButton>
+					)}
+					<LinkButton href={repo} size="small" variant="primary" target="_blank" rel="noopener noreferrer">
+						<Icon name="Logos/github-fill" size={18} /> View on GitHub
+					</LinkButton>
+				</div>
+			</div>
+		</PageHeader>
+
+		<SideLayout asideLast>
+			<Fragment slot="aside">
+				<SideCard title="About">
+					<p class="about">{description}</p>
+					{site && (
+						<a class="site" href={site} target="_blank" rel="noopener noreferrer">
+							<Icon name="Business/links-line" size={16} /> {siteLabel}
+						</a>
+					)}
+					{topics.length > 0 && (
+						<ul class="topics" aria-label="Topics">
+							{topics.map((topic) => (
+								<li>{topic}</li>
+							))}
+						</ul>
+					)}
+					<ul class="facts">
+						{documents.some((document) => document.id === 'readme') && (
+							<li>
+								<a href="#readme" data-tab-link="readme">
+									<Icon name="Document/book-open-line" size={16} /> Readme
+								</a>
+							</li>
+						)}
+						{license && (
+							<li>
+								<a href="#license" data-tab-link="license">
+									<Icon name="Others/scales-3-line" size={16} /> {license} license
+								</a>
+							</li>
+						)}
+						<li>
+							<a href={`${repo}/stargazers`} target="_blank" rel="noopener noreferrer">
+								<Icon name="System/star-line" size={16} /> <strong>{stars.toLocaleString('en-US')}</strong>{' '}
+								{stars === 1 ? 'star' : 'stars'}
+							</a>
+						</li>
+						<li>
+							<a href={`${repo}/forks`} target="_blank" rel="noopener noreferrer">
+								<Icon name="Development/git-fork-line" size={16} /> <strong>{forks.toLocaleString('en-US')}</strong>{' '}
+								{forks === 1 ? 'fork' : 'forks'}
+							</a>
+						</li>
+					</ul>
+				</SideCard>
+
+				{languages.length > 0 && (
+					<SideCard title="Languages">
+						<div class="bar" aria-hidden="true">
+							{languages.map((language) => (
+								<span style={`width: ${language.percent}%; background: ${language.color}`} />
+							))}
+						</div>
+						<ul class="languages">
+							{languages.map((language) => (
+								<li>
+									<span class="dot" style={`background: ${language.color}`} />
+									<span class="language">{language.name}</span>
+									<span class="percent">{language.percent.toFixed(1)}%</span>
+								</li>
+							))}
+						</ul>
+					</SideCard>
+				)}
+			</Fragment>
+
+			<div class="main">
+				{archived && (
+					<p class="notice">
+						<Icon name="Business/archive-line" size={18} />
+						This repository was archived. It can still be read, but nothing in it changes anymore.
+					</p>
+				)}
+
+				<section class="box files" aria-label="Files">
+					<div class="files-head">
+						<span class="branch">
+							<Icon name="Development/git-branch-line" size={16} />
+							{branch}
+						</span>
+						{commit && (
+							<a class="commit" href={commit.href} target="_blank" rel="noopener noreferrer">
+								<span class="message">{commit.message}</span>
+								<span class="sha">{commit.sha}</span>
+								<span class="sep">·</span>
+								<time datetime={commit.date.toISOString()}>{format(commit.date)}</time>
+							</a>
+						)}
+						{commits !== undefined && commits > 0 && (
+							<a class="commits" href={`${repo}/commits/${branch}`} target="_blank" rel="noopener noreferrer">
+								<Icon name="System/history-line" size={16} />
+								{count(commits, 'commit')}
+							</a>
+						)}
+					</div>
+					{empty ? (
+						<p class="empty">Nothing here yet. This repository has no files so far.</p>
+					) : files.length > 0 ? (
+						<ul class="file-list">
+							{files.map((file) => (
+								<li>
+									<a href={file.href} target="_blank" rel="noopener noreferrer">
+										<Icon
+											name={file.folder ? 'Document/folder-3-fill' : 'Document/file-line'}
+											size={18}
+											class={file.folder ? 'folder' : 'file'}
+										/>
+										<span>{file.name}</span>
+									</a>
+								</li>
+							))}
+						</ul>
+					) : (
+						<p class="empty">
+							GitHub did not list the files just now. <a href={repo}>See them on GitHub</a>.
+						</p>
+					)}
+				</section>
+
+				{documents.length > 0 && (
+					<section class="box documents" aria-label="Documents">
+						<div class="tabs" role="tablist" aria-label="Documents">
+							{documents.map((document, index) => (
+								<a
+									class="tab"
+									role="tab"
+									id={`tab-${document.id}`}
+									href={`#${document.id}`}
+									aria-controls={`panel-${document.id}`}
+									aria-selected={index === 0 ? 'true' : 'false'}
+									tabindex={index === 0 ? 0 : -1}
+									data-tab={document.id}>
+									<Icon name={ICONS[document.id] ?? 'Document/file-text-line'} size={16} />
+									{document.label}
+								</a>
+							))}
+						</div>
+						{documents.map((document, index) => (
+							<div
+								class="panel"
+								role="tabpanel"
+								id={`panel-${document.id}`}
+								aria-labelledby={`tab-${document.id}`}
+								hidden={index !== 0}
+								data-panel={document.id}>
+								<article class:list={['markdown', { license: document.plain }]} set:html={document.html} />
+								<a
+									class="source"
+									href={`${repo}/blob/${branch}/${document.path}`}
+									target="_blank"
+									rel="noopener noreferrer">
+									View {document.path} on GitHub <Icon name="System/external-link-line" size={14} />
+								</a>
+							</div>
+						))}
+					</section>
+				)}
+			</div>
+		</SideLayout>
+	</div>
+</Layout>
+
+<script>
+	// Tabs follow the address, as #license, so links to a document and the back button both work.
+	const tabs = [...document.querySelectorAll<HTMLAnchorElement>('[data-tab]')];
+	const panels = [...document.querySelectorAll<HTMLElement>('[data-panel]')];
+
+	function show(id: string, focus = false) {
+		const tab = tabs.find((candidate) => candidate.dataset.tab === id);
+		if (!tab) return false;
+		for (const other of tabs) {
+			const selected = other === tab;
+			other.setAttribute('aria-selected', String(selected));
+			other.tabIndex = selected ? 0 : -1;
+		}
+		for (const panel of panels) panel.hidden = panel.dataset.panel !== id;
+		if (focus) tab.focus();
+		return true;
+	}
+
+	/** The tab a hash points at: the tab itself, or the document holding a heading or footnote. */
+	function fromHash() {
+		const hash = decodeURIComponent(location.hash.slice(1));
+		if (!hash) return show(tabs[0]?.dataset.tab ?? '');
+		if (show(hash)) {
+			document.querySelector('.documents')?.scrollIntoView({ block: 'start' });
+			return true;
+		}
+		const panel = document.getElementById(hash)?.closest<HTMLElement>('[data-panel]');
+		if (panel?.dataset.panel && show(panel.dataset.panel)) document.getElementById(hash)?.scrollIntoView();
+		return false;
+	}
+
+	for (const tab of tabs) {
+		tab.addEventListener('click', (event) => {
+			event.preventDefault();
+			show(tab.dataset.tab ?? '');
+			history.replaceState(null, '', `#${tab.dataset.tab}`);
+		});
+		tab.addEventListener('keydown', (event) => {
+			const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+			if (!step) return;
+			event.preventDefault();
+			const next = tabs[(tabs.indexOf(tab) + step + tabs.length) % tabs.length];
+			if (next?.dataset.tab) {
+				show(next.dataset.tab, true);
+				history.replaceState(null, '', `#${next.dataset.tab}`);
+			}
+		});
+	}
+
+	window.addEventListener('hashchange', fromHash);
+	fromHash();
+</script>
+
+<style>
+	.header-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		margin-top: 1.25rem;
+	}
+
+	.badges {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.badges li {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+		padding: 0.25rem 0.75rem;
+		border: 1px solid var(--border-subtle);
+		border-radius: 999px;
+		color: var(--text-secondary);
+		font-size: 0.8125rem;
+		font-weight: 600;
+	}
+
+	.badges .archived {
+		border-color: color-mix(in srgb, var(--warning, #d29922) 45%, var(--border-subtle));
+		color: var(--warning, #d29922);
+	}
+
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+
+	.main {
+		display: grid;
+		gap: 1.5rem;
+		min-width: 0;
+	}
+
+	.notice {
+		display: flex;
+		align-items: center;
+		gap: 0.625rem;
+		padding: 0.875rem 1.125rem;
+		border: 1px solid color-mix(in srgb, var(--warning, #d29922) 40%, var(--border-subtle));
+		border-radius: var(--radius-lg);
+		background: color-mix(in srgb, var(--warning, #d29922) 8%, transparent);
+		color: var(--text-primary);
+		font-size: 0.9375rem;
+	}
+
+	.box {
+		min-width: 0;
+		overflow: hidden;
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-xl);
+		background: var(--bg-surface);
+	}
+
+	/* Files, as at the top of a repository on GitHub. */
+	.files-head {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem 1rem;
+		padding: 0.75rem 1rem;
+		border-bottom: 1px solid var(--border-subtle);
+		background: var(--bg-app);
+		font-size: 0.875rem;
+	}
+
+	.branch {
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		gap: 0.375rem;
+		padding: 0.25rem 0.625rem;
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-md, 0.5rem);
+		font-weight: 600;
+	}
+
+	.commit {
+		display: flex;
+		flex: 1;
+		align-items: baseline;
+		gap: 0.5rem;
+		min-width: 0;
+		color: var(--text-secondary);
+		text-decoration: none;
+	}
+
+	.commit .message {
+		overflow: hidden;
+		color: var(--text-primary);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.commit:hover .message {
+		text-decoration: underline;
+	}
+
+	.sha {
+		font-family: var(--font-mono, monospace);
+		font-size: 0.8125rem;
+	}
+
+	.commit .sha,
+	.commit .sep,
+	.commit time {
+		flex: none;
+	}
+
+	.commits {
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		gap: 0.375rem;
+		margin-left: auto;
+		color: var(--text-primary);
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	.commits:hover {
+		color: var(--accent);
+	}
+
+	.file-list {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.file-list li + li {
+		border-top: 1px solid var(--border-subtle);
+	}
+
+	.file-list a {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		padding: 0.5625rem 1rem;
+		color: var(--text-primary);
+		font-size: 0.9375rem;
+		text-decoration: none;
+	}
+
+	.file-list a:hover {
+		background: var(--bg-app);
+	}
+
+	.file-list a:hover span {
+		color: var(--accent);
+		text-decoration: underline;
+	}
+
+	.file-list :global(.folder) {
+		color: var(--accent);
+	}
+
+	.file-list :global(.file) {
+		color: var(--text-muted);
+	}
+
+	.empty {
+		padding: 1.5rem 1rem;
+		color: var(--text-secondary);
+	}
+
+	/* Documents, one tab each. */
+	/* Tabs wrap onto more rows when a repository has many documents, so every one of them stays in reach. */
+	.tabs {
+		display: flex;
+		flex-wrap: wrap;
+		column-gap: 0.25rem;
+		padding: 0 0.75rem;
+		border-bottom: 1px solid var(--border-subtle);
+		background: var(--bg-app);
+	}
+
+	.tab {
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.875rem 0.75rem 0.75rem;
+		border-bottom: 2px solid transparent;
+		color: var(--text-secondary);
+		font-size: 0.875rem;
+		font-weight: 600;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	.tab:hover {
+		color: var(--text-primary);
+	}
+
+	.tab[aria-selected='true'] {
+		border-bottom-color: var(--accent);
+		color: var(--text-primary);
+	}
+
+	.panel {
+		padding: 2rem 2.25rem;
+	}
+
+	.panel[hidden] {
+		display: none;
+	}
+
+	.license {
+		font-size: 0.9375rem;
+	}
+
+	.source {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+		margin-top: 2rem;
+		color: var(--text-secondary);
+		font-size: 0.875rem;
+		text-decoration: none;
+	}
+
+	.source:hover {
+		color: var(--accent);
+	}
+
+	/* What GitHub allows in a README: centered blocks and pictures that sit beside a heading. */
+	.markdown :global([align='center']) {
+		text-align: center;
+	}
+
+	.markdown :global([align='right']) {
+		text-align: right;
+	}
+
+	.markdown :global(img[align='left']) {
+		float: left;
+		margin-right: 0.75rem;
+	}
+
+	.markdown :global(img[align='right']) {
+		float: right;
+		margin-left: 0.75rem;
+	}
+
+	/* A logo beside a README's title, which GitHub lines up with the text rather than letting it float above it. */
+	.markdown :global(:is(h1, h2, h3):has(img)) {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+	}
+
+	.markdown :global(:is(h1, h2, h3) img) {
+		float: none;
+		margin: 0;
+	}
+
+	.markdown :global(:is(h1, h2, h3) a:has(> img)) {
+		display: inline-flex;
+		margin: 0;
+	}
+
+	.markdown :global(h1) {
+		padding-bottom: 0.5rem;
+		border-bottom: 1px solid var(--border-subtle);
+		font-size: 2rem;
+	}
+
+	.markdown :global(h1:first-child),
+	.markdown :global(h2:first-child) {
+		margin-top: 0;
+	}
+
+	.markdown :global(h2) {
+		padding-bottom: 0.375rem;
+		border-bottom: 1px solid var(--border-subtle);
+	}
+
+	/* Badges and pictures inline, at their own size, as GitHub shows them. */
+	.markdown :global(img) {
+		display: inline;
+		max-width: 100%;
+		height: auto;
+		vertical-align: middle;
+	}
+
+	.markdown :global(a:has(> img)) {
+		display: inline-block;
+		margin: 0 0.25rem 0.25rem 0;
+	}
+
+	.markdown :global(table) {
+		display: block;
+		max-width: 100%;
+		overflow-x: auto;
+	}
+
+	.markdown :global(input[type='checkbox']) {
+		margin-right: 0.375rem;
+	}
+
+	.markdown :global(li:has(> input[type='checkbox'])) {
+		list-style: none;
+	}
+
+	/* The sidebar, as GitHub's "About". */
+	.about {
+		color: var(--text-primary);
+		font-size: 0.9375rem;
+		line-height: 1.55;
+	}
+
+	.site {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+		margin-top: 0.75rem;
+		font-size: 0.9375rem;
+		font-weight: 600;
+		overflow-wrap: anywhere;
+		text-decoration: none;
+	}
+
+	.site:hover {
+		text-decoration: underline;
+	}
+
+	.topics {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.375rem;
+		margin: 0.875rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.topics li {
+		padding: 0.1875rem 0.625rem;
+		border-radius: 999px;
+		background: var(--accent-soft);
+		color: var(--accent);
+		font-size: 0.75rem;
+		font-weight: 600;
+	}
+
+	.facts {
+		display: grid;
+		gap: 0.5rem;
+		margin: 1rem 0 0;
+		padding: 1rem 0 0;
+		border-top: 1px solid var(--border-subtle);
+		list-style: none;
+	}
+
+	.facts a {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		color: var(--text-secondary);
+		font-size: 0.875rem;
+		text-decoration: none;
+	}
+
+	.facts a:hover {
+		color: var(--accent);
+	}
+
+	.facts strong {
+		color: var(--text-primary);
+		font-weight: 600;
+	}
+
+	.bar {
+		display: flex;
+		gap: 2px;
+		height: 0.5rem;
+		overflow: hidden;
+		border-radius: 999px;
+	}
+
+	.bar span {
+		min-width: 2px;
+	}
+
+	.languages {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.375rem 1rem;
+		margin: 0.875rem 0 0;
+		padding: 0;
+		font-size: 0.8125rem;
+		list-style: none;
+	}
+
+	.languages li {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+	}
+
+	.dot {
+		width: 0.625rem;
+		height: 0.625rem;
+		border-radius: 50%;
+	}
+
+	.language {
+		color: var(--text-primary);
+		font-weight: 600;
+	}
+
+	.percent {
+		color: var(--text-secondary);
+	}
+
+	@media (max-width: 720px) {
+		.files-head {
+			flex-wrap: wrap;
+		}
+
+		.commit {
+			order: 3;
+			flex-basis: 100%;
+		}
+
+		.panel {
+			padding: 1.5rem 1.25rem;
+		}
+
+		.actions {
+			width: 100%;
+		}
+
+		.actions :global(.button) {
+			flex: 1;
+		}
+	}
+</style>

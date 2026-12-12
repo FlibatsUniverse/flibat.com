@@ -1,0 +1,9 @@
+bun.lock
+node_modules
+.next
+.nuxt
+.output
+dist
+coverage
+*.tsbuildinfo
+.astro

@@ -1,0 +1,126 @@
+---
+import { render } from 'astro:content';
+
+import PageHeader from '@/components/PageHeader.astro';
+import Layout from '@/layouts/Layout.astro';
+import { getPosts } from '@/lib/news';
+import { getWriters } from '@/lib/writers';
+
+const [writers, posts] = await Promise.all([getWriters(), getPosts()]);
+const count = (id: string) => posts.filter((post) => post.writers.some((writer) => writer.id === id)).length;
+// Most posts first, then by name.
+const people = await Promise.all(
+	[...writers.values()].map(async (writer) => ({ writer, posts: count(writer.id), ...(await render(writer)) })),
+);
+people.sort((a, b) => b.posts - a.posts || a.writer.data.name.localeCompare(b.writer.data.name));
+---
+
+<Layout
+	title="Writers"
+	description="The people who write the news on Flibat's Universe."
+	breadcrumbs={[
+		['News', '/news'],
+		['Writers', '/news/writers'],
+	]}>
+	<div class="page">
+		<PageHeader
+			title="Writers"
+			subtitle="The people behind our news posts."
+			crumbs={[{ label: 'News', href: '/news' }, { label: 'Writers' }]}
+		/>
+
+		<ul class="writers">
+			{people.map(({ writer, posts, Content }) => (
+				<li>
+					<a class="writer" href={`/news/writers/${writer.id}`}>
+						<img src={writer.avatarUrl} alt="" width="64" height="64" loading="lazy" decoding="async" />
+						<span class="name">{writer.data.name}</span>
+						{writer.data.username && <span class="handle">@{writer.data.username}</span>}
+						<span class="bio">
+							<Content />
+						</span>
+						<span class="count">
+							{posts} {posts === 1 ? 'post' : 'posts'}
+						</span>
+					</a>
+				</li>
+			))}
+		</ul>
+	</div>
+</Layout>
+
+<style>
+	.writers {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1rem;
+		margin: 2rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.writer {
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		padding: 1.5rem;
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-xl);
+		background: var(--bg-surface);
+		color: var(--text-primary);
+		text-decoration: none;
+		transition: border-color 0.15s ease;
+	}
+
+	.writer:hover {
+		border-color: var(--border-strong);
+	}
+
+	img {
+		margin-bottom: 1rem;
+		border: 1px solid var(--border-subtle);
+		border-radius: 50%;
+		background: var(--bg-app);
+		object-fit: cover;
+	}
+
+	.name {
+		font-size: 1.125rem;
+		font-weight: 650;
+	}
+
+	.handle {
+		color: var(--text-secondary);
+		font-size: 0.9375rem;
+	}
+
+	.bio {
+		display: -webkit-box;
+		margin-top: 0.75rem;
+		overflow: hidden;
+		color: var(--text-primary);
+		font-size: 0.9375rem;
+		line-height: 1.55;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 3;
+	}
+
+	.count {
+		margin-top: auto;
+		padding-top: 1rem;
+		color: var(--text-secondary);
+		font-size: 0.875rem;
+	}
+
+	@media (max-width: 900px) {
+		.writers {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (max-width: 560px) {
+		.writers {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

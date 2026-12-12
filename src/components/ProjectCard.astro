@@ -1,0 +1,118 @@
+---
+import { type Project, projectSlug } from '@/data/projects';
+import { getLanguageColor } from '@/scripts/languageColors';
+
+import Icon from './Icons/Icon.astro';
+
+export type Props = Project;
+
+const { name, description, language, site, repo, archived, updated } = Astro.props;
+// Open-source projects have a page of their own here. Proprietary ones go to where people use them, if anywhere.
+const href = repo ? `/projects/${projectSlug(name)}` : site;
+const changed = updated?.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+---
+
+<a class="card" href={href} data-disabled={!href || undefined}>
+	{href && <Icon name={repo ? 'Arrows/arrow-right-line' : 'System/external-link-fill'} size={18} class="open" />}
+	<h3>{name}</h3>
+	<p>{description}</p>
+	<div class="info">
+		{language && (
+			<span class="language" style={`--lang-color: ${getLanguageColor(language)}`}>
+				{language}
+			</span>
+		)}
+		{repo ? (
+			<span class="tag">
+				<Icon name="Development/git-repository-fill" size={14} /> Open source
+			</span>
+		) : (
+			<span class="tag">
+				<Icon name="System/lock-fill" size={14} /> Proprietary
+			</span>
+		)}
+		{archived && (
+			<span class="tag">
+				<Icon name="Business/archive-fill" size={14} /> Archived
+			</span>
+		)}
+		{changed && (
+			<time class="tag" datetime={updated?.toISOString()}>
+				Updated {changed}
+			</time>
+		)}
+	</div>
+</a>
+
+<style>
+	.card {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		padding: 1.25rem;
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-xl);
+		background: var(--bg-surface);
+		color: var(--text-primary);
+		text-decoration: none;
+		transition:
+			border-color 0.2s ease,
+			transform 0.2s ease,
+			box-shadow 0.2s ease;
+	}
+
+	.card:not([data-disabled]):hover {
+		border-color: var(--border-strong);
+		transform: translateY(-2px);
+		box-shadow: var(--shadow-popover);
+		color: var(--text-primary);
+	}
+
+	.card[data-disabled] {
+		cursor: default;
+	}
+
+	.card :global(.open) {
+		position: absolute;
+		top: 1.25rem;
+		right: 1.25rem;
+		color: var(--text-muted);
+	}
+
+	h3 {
+		padding-right: 1.5rem;
+	}
+
+	p {
+		color: var(--text-secondary);
+		font-size: 0.9375rem;
+		flex: 1;
+	}
+
+	.info {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.4rem 0.9rem;
+		margin-top: 0.5rem;
+		color: var(--text-muted);
+		font-size: 0.8125rem;
+	}
+
+	.language::before {
+		content: '';
+		display: inline-block;
+		width: 0.65em;
+		height: 0.65em;
+		margin-right: 0.4em;
+		border-radius: 50%;
+		background: var(--lang-color);
+	}
+
+	.tag {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+	}
+</style>

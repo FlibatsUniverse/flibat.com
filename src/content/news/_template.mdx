@@ -1,0 +1,46 @@
+---
+# Copy this file to src/content/news/<slug>.mdx to write a post. The file name becomes its address,
+# /news/<slug>. Files starting with an underscore, like this one,
+# are never published.
+title: Post title
+# One or two sentences. Shown under the title, on the news page, in link previews and in the RSS feed.
+description: What the post is about, in a sentence.
+# Add a time, like 2026-12-12T18:00:00Z, to order two posts from the same day.
+date: 2026-12-12
+# Optional. Set it when you change a post after it went out.
+# updated: 2026-12-13
+# One of the tags in src/data/news.ts.
+tag: Aerolith
+# Who wrote it: file names from src/content/writers/, in order. Leave it out to post as the team.
+# authors: [team, username]
+# Optional. Put images in public/news/<slug>/. A 40:21 image, such as 1600 × 840, fits best.
+# cover: /news/<slug>/cover.png
+# coverAlt: Describe the image for people who cannot see it.
+# Optional. `top` or `bottom` gathers every image in the post into one gallery there.
+# images: bottom
+# Optional. Pins the post to the top of the news page instead of the newest one.
+# featured: true
+---
+
+The first paragraph reads best as a short summary. All of Markdown works, including GitHub's extras.
+
+## Images
+
+Put them in `public/news/<slug>/`. An image on its own line becomes a figure, and its title, in quotes, becomes the caption:
+
+![Describe the image](/news/slug/screenshot.png 'An optional caption')
+
+Several images on one line sit side by side:
+
+![First](/news/slug/one.png) ![Second](/news/slug/two.png)
+
+## Callouts
+
+> [!NOTE]
+> Also `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` and `[!CAUTION]`.
+
+## Everything else
+
+**Bold**, _italic_, ~~struck through~~, `code`, [links](/news), footnotes[^1], tables, task lists, quotes and code blocks with a language, like ` ```ts `.
+
+[^1]: Footnotes gather at the end of the post.

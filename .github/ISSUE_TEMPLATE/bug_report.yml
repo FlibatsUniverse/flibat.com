@@ -1,0 +1,50 @@
+name: Bug Report
+description: Report a bug on flibat.com.
+labels: [bug]
+title: '[Bug] <title>'
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        GitHub Issues are for development, not support!
+
+        If you have a question or need help using flibat.com, head to our [Discord server](https://discord.com/invite/XszKXdqaZP) instead. Never paste keys, tokens or other secrets into an issue.
+
+  - type: textarea
+    id: bug-description
+    attributes:
+      label: What happens?
+      description: Which page is affected, and what does it do wrong?
+      placeholder: The projects search does not find ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected-behavior
+    attributes:
+      label: What is the expected behavior?
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps-to-take
+    attributes:
+      label: How do you reproduce it?
+      description: The steps you took, plus your browser and any error shown.
+      placeholder: |
+        1. Open ...
+        2. Click ...
+        3. Observe ...
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: agreement-check
+    attributes:
+      label: Request Agreement
+      options:
+        - label: I've searched existing issues and this hasn't been reported before
+        - label: This is not a support request
+        - label: I removed every key and secret from this report
+          required: true

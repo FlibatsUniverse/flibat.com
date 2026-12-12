@@ -1,0 +1,27 @@
+name: Cancel PR Workflows on Merge
+
+on:
+  pull_request_target:
+    types:
+      - closed
+
+permissions:
+  actions: write
+
+jobs:
+  cancel:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Cancel runs of the merged branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          for status in queued in_progress; do
+            gh run list --repo "$REPO" --branch "$BRANCH" --status "$status" --json databaseId --jq '.[].databaseId' |
+              while read -r id; do
+                gh run cancel "$id" --repo "$REPO" || true
+              done
+          done

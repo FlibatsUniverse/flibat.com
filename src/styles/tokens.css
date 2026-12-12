@@ -1,0 +1,73 @@
+/* Semantic design tokens, shared with Aerolith. Components use these variables, never raw colors. */
+:root,
+:root[data-theme='light'] {
+	color-scheme: light;
+	--bg-app: #ffffff;
+	--bg-sidebar: #f6f6f8;
+	--bg-rail: #e9eaf0;
+	--bg-surface: #ffffff;
+	--bg-hover: #ededf1;
+	--bg-active: #e3e3ea;
+	--border-subtle: #ececf0;
+	--border-strong: #d6d6de;
+	--text-primary: #16161d;
+	--text-secondary: #5b5b69;
+	--text-muted: #8a8a98;
+	--accent: #d6336c;
+	--accent-hover: #bd2a5e;
+	--accent-fg: #ffffff;
+	--accent-soft: #fce8f0;
+	--success: #1f9d62;
+	--warning: #b7791f;
+	--danger: #d13f4e;
+	--danger-soft: #fbeaec;
+	--presence-1: #e5484d;
+	--presence-2: #f76b15;
+	--presence-3: #30a46c;
+	--presence-4: #0091ff;
+	--presence-5: #8e4ec6;
+	--presence-6: #d6409f;
+	--shadow-popover: 0 8px 24px rgb(0 0 0 / 0.12), 0 0 0 1px rgb(0 0 0 / 0.04);
+	--overlay: rgb(10 10 15 / 0.4);
+}
+
+:root[data-theme='dark'] {
+	color-scheme: dark;
+	--bg-app: #0a0a0f;
+	--bg-sidebar: #0c0c13;
+	--bg-rail: #1a1a26;
+	--bg-surface: #101018;
+	--bg-hover: #181822;
+	--bg-active: #23232f;
+	--border-subtle: #1a1a24;
+	--border-strong: #292934;
+	--text-primary: #e6dfd3;
+	--text-secondary: #a1a1b4;
+	--text-muted: #818196;
+	--accent: #ff8ab6;
+	--accent-hover: #ff95bd;
+	--accent-fg: #0a0a0f;
+	--accent-soft: #2c1c26;
+	--success: #4ade95;
+	--warning: #f5c06b;
+	--danger: #fca5a5;
+	--danger-soft: #3a1d22;
+	--presence-1: #ff6369;
+	--presence-2: #ff8b3e;
+	--presence-3: #3dd68c;
+	--presence-4: #52a9ff;
+	--presence-5: #bf7af0;
+	--presence-6: #ff6bb5;
+	--shadow-popover: 0 8px 24px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(255 255 255 / 0.06);
+	--overlay: rgb(0 0 0 / 0.6);
+}
+
+:root {
+	--radius-sm: 4px;
+	--radius-md: 6px;
+	--radius-lg: 10px;
+	--radius-xl: 14px;
+	--page-width: 1200px;
+	--font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+	--font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+}

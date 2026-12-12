@@ -1,0 +1,30 @@
+---
+title: The Future of ShowHiddenChannels on Allicord
+description: Discord's private channel hiding update blocks client mods from viewing hidden channel names, leaving ShowHiddenChannels in a limited state until upstream removal.
+date: 2026-11-16T23:47:43Z
+tag: Allicord
+authors: [itzflibat]
+cover: /news/future-of-showhiddenchannels/cover.png
+coverAlt: The ShowHiddenChannels title beside a list of named private channels turning into rows that all read No Access.
+---
+
+## Discord's Private Channel Hiding Rollout
+
+Discord has officially started rolling out their channel name obfuscation update (`2026-02-private-channel-hiding`), patching out the earlier client-side bypass. Because of this update, Discord will now block client mods and the API from viewing the names and descriptions of private channels you do not have `View Channel` access to.
+
+As a result of this, the **ShowHiddenChannels** plugin is no longer able to reveal hidden channel names or topics, all restricted channels now simply display as **"No Access."**
+
+![Restricted channels displaying as No Access in Discord](/news/future-of-showhiddenchannels/no-access.png 'Restricted channels now display as "No Access" following the update.')
+
+## What Still Works (For Now)
+
+While the main purpose of the plugin has been patched, a few minor details are still visible on restricted channels:
+
+- **Voice Chat Activity:** Seeing who is currently inside a locked voice channel.
+- **Channel Metadata:** Minor details such as slowmode timers, default thread auto-archive durations, and basic channel permissions (though Discord is actively working to strip these away as well).
+
+## What This Means for Allicord
+
+Because Allicord is built on Equicord and Vencord, our plugin availability follows upstream updates. Vencord has confirmed that ShowHiddenChannels will remain available in its current, limited state until Discord completely renders it useless.
+
+Once the plugin is officially sunsetted and removed from Vencord and Equicord, it will also be removed from Allicord. Do not fall for fake "bypass" plugins claiming to restore hidden channel names, this is a server-side API change that cannot be bypassed by client mods at all.

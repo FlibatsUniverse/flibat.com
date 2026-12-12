@@ -1,0 +1,274 @@
+---
+import { render } from 'astro:content';
+
+import Breadcrumbs from '@/components/Breadcrumbs.svelte';
+import Icon from '@/components/Icons/Icon.astro';
+import NewsCard from '@/components/news/NewsCard.astro';
+import { NEWS_TAGS, tagSlug } from '@/data/news';
+import Layout from '@/layouts/Layout.astro';
+import { getPosts } from '@/lib/news';
+import { getWriters, writerHandle, writerLabel } from '@/lib/writers';
+
+// Only the addresses come from getStaticPaths. The dev server keeps what it returns, so the page reads its
+// content itself on every request, and saved changes show up without a restart.
+export async function getStaticPaths() {
+	const writers = [...(await getWriters()).values()];
+	return writers.map((writer) => ({ params: { writer: writer.id } }));
+}
+
+const writer = (await getWriters()).get(Astro.params.writer ?? '');
+if (!writer) return Astro.rewrite('/404');
+
+const { name, username } = writer.data;
+const { Content } = await render(writer);
+const posts = (await getPosts())
+	.filter((post) => post.writers.some(({ id }) => id === writer.id))
+	.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const label = writerLabel(writer);
+const handle = writerHandle(writer);
+
+const first = posts.at(-1)?.data.date;
+const since = first?.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+// Topics they have written about, in the order the news page lists them.
+const topics = NEWS_TAGS.filter((tag) => posts.some((post) => post.data.tag === tag));
+---
+
+<Layout
+	title={`Posts by ${label}`}
+	description={`News posts by ${label} on Flibat's Universe.`}
+	breadcrumbs={[
+		['News', '/news'],
+		['Writers', '/news/writers'],
+		[handle, `/news/writers/${writer.id}`],
+	]}>
+	<div class="page">
+		<header class="head">
+			<Breadcrumbs
+				items={[{ label: 'News', href: '/news' }, { label: 'Writers', href: '/news/writers' }, { label: handle }]}
+			/>
+
+			<div class="profile">
+				<img class="avatar" src={writer.avatarUrl} alt="" width="128" height="128" />
+				<div class="info">
+					<h1>{name}</h1>
+					{username && <p class="handle">@{username}</p>}
+					<div class="bio">
+						<Content />
+					</div>
+					<ul class="facts">
+						<li>
+							<Icon name="Document/newspaper-line" size={18} />
+							<span>
+								<strong>{posts.length}</strong> {posts.length === 1 ? 'post' : 'posts'}
+							</span>
+						</li>
+						{since && (
+							<li>
+								<Icon name="Business/calendar-line" size={18} />
+								<span>
+									Writing since <strong>{since}</strong>
+								</span>
+							</li>
+						)}
+					</ul>
+					{topics.length > 0 && (
+						<ul class="topics" aria-label="Topics">
+							{topics.map((tag) => (
+								<li>
+									<a href={`/news?tag=${tagSlug(tag)}`}>{tag}</a>
+								</li>
+							))}
+						</ul>
+					)}
+				</div>
+			</div>
+		</header>
+
+		<section class="posts" aria-labelledby="posts-title">
+			<h2 id="posts-title">Posts</h2>
+			{posts.length > 0 ? (
+				<ul class="cards">
+					{posts.map((post) => (
+						<li>
+							<NewsCard {post} />
+						</li>
+					))}
+				</ul>
+			) : (
+				<div class="empty">
+					<Icon name="Document/newspaper-line" size={28} />
+					<p>{name} has not written anything yet.</p>
+					<a href="/news">
+						Browse all news <Icon name="Arrows/arrow-right-line" size={16} />
+					</a>
+				</div>
+			)}
+		</section>
+	</div>
+</Layout>
+
+<style>
+	/* The same spacing as other nested pages, so the breadcrumbs sit where they always do. */
+	.head {
+		padding-top: 1.5rem;
+	}
+
+	.head :global(.crumbs) {
+		margin-bottom: 1.25rem;
+	}
+
+	.profile {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		align-items: start;
+		gap: 2rem;
+		padding: 2rem;
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-xl);
+		background: var(--bg-surface);
+	}
+
+	.avatar {
+		border: 1px solid var(--border-subtle);
+		border-radius: 50%;
+		background: var(--bg-app);
+		object-fit: cover;
+	}
+
+	.info {
+		min-width: 0;
+		padding-top: 0.5rem;
+	}
+
+	h1 {
+		font-size: clamp(2rem, 4vw, 2.75rem);
+		line-height: 1.1;
+		letter-spacing: -0.02em;
+		overflow-wrap: anywhere;
+	}
+
+	.handle {
+		margin-top: 0.25rem;
+		color: var(--text-secondary);
+		font-size: 1.125rem;
+	}
+
+	.bio {
+		max-width: 44rem;
+		margin-top: 1rem;
+		color: var(--text-primary);
+		font-size: 1.0625rem;
+		line-height: 1.6;
+	}
+
+	.bio :global(p + p) {
+		margin-top: 0.75rem;
+	}
+
+	.facts {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 1.5rem;
+		margin: 1.25rem 0 0;
+		padding: 0;
+		color: var(--text-secondary);
+		font-size: 0.9375rem;
+		list-style: none;
+	}
+
+	.facts li {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	.facts strong {
+		color: var(--text-primary);
+		font-weight: 600;
+	}
+
+	.topics {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin: 1rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.topics a {
+		display: inline-block;
+		padding: 0.25rem 0.75rem;
+		border-radius: 999px;
+		background: var(--accent-soft);
+		color: var(--accent);
+		font-size: 0.8125rem;
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	.topics a:hover {
+		text-decoration: underline;
+	}
+
+	.posts {
+		margin-top: 3.5rem;
+	}
+
+	.posts h2 {
+		font-size: 1.5rem;
+	}
+
+	.cards {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 2.5rem 1.5rem;
+		margin: 1.5rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.empty {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.5rem;
+		margin-top: 1.5rem;
+		padding: 3rem 1.5rem;
+		border: 1px dashed var(--border-strong);
+		border-radius: var(--radius-xl);
+		color: var(--text-secondary);
+		text-align: center;
+	}
+
+	.empty a {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25rem;
+		margin-top: 0.25rem;
+		font-size: 0.875rem;
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	@media (max-width: 720px) {
+		.cards {
+			grid-template-columns: 1fr;
+		}
+
+		.profile {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 1.25rem;
+			padding: 1.5rem 1.25rem;
+		}
+
+		.avatar {
+			width: 96px;
+			height: 96px;
+		}
+
+		.info {
+			padding-top: 0;
+		}
+	}
+</style>

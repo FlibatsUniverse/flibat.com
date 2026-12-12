@@ -1,0 +1,29 @@
+---
+const icons = import.meta.glob<string>('/node_modules/remixicon/icons/*/*.svg', { query: '?raw', import: 'default' });
+
+export interface Props {
+	/** A Remix Icon path such as `Logos/discord-fill`. */
+	name: string;
+	size?: number;
+	/** Read aloud by screen readers. Without it the icon is decorative. */
+	label?: string;
+	class?: string;
+}
+
+const { name, size = 20, label, class: className } = Astro.props;
+const load = icons[`/node_modules/remixicon/icons/${name}.svg`];
+if (!load) throw new Error(`Unknown Remix icon ${name}`);
+const svg = (await load()).replace(
+	'<svg ',
+	`<svg width="${size}" height="${size}" fill="currentColor" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'} `,
+);
+---
+
+<span class:list={['icon', className]} set:html={svg} />
+
+<style>
+	.icon {
+		display: inline-flex;
+		flex-shrink: 0;
+	}
+</style>

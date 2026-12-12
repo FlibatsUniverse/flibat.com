@@ -1,0 +1,58 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+export interface Props extends HTMLAttributes<'details'> {
+	summary: string;
+}
+
+const { summary, ...attributes } = Astro.props;
+---
+
+<details {...attributes}>
+	<summary>{summary}</summary>
+	<div class="content markdown">
+		<slot />
+	</div>
+</details>
+
+<style>
+	details {
+		border-bottom: 1px solid var(--border-subtle);
+		padding-block: 1.1rem;
+	}
+
+	summary {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		font-size: 1.0625rem;
+		font-weight: 600;
+		cursor: pointer;
+		list-style: none;
+	}
+
+	summary::-webkit-details-marker {
+		display: none;
+	}
+
+	summary::after {
+		content: '+';
+		color: var(--text-muted);
+		font-size: 1.25rem;
+		font-weight: 400;
+		transition: transform 0.2s ease;
+	}
+
+	details[open] summary::after {
+		transform: rotate(45deg);
+	}
+
+	.content {
+		padding-top: 0.75rem;
+	}
+
+	.content :global(p:last-child) {
+		margin-bottom: 0;
+	}
+</style>

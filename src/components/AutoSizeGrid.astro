@@ -1,0 +1,26 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+export type Props = HTMLAttributes<'div'>;
+
+const { class: className, ...attributes } = Astro.props;
+---
+
+<div class:list={['grid', className]} {...attributes}>
+	<slot />
+</div>
+
+<style>
+	.grid {
+		display: inline-grid;
+		grid-auto-flow: column;
+		grid-auto-columns: 1fr;
+		gap: 0.75rem;
+	}
+
+	@media (max-width: 640px) {
+		.grid {
+			grid-auto-flow: row;
+		}
+	}
+</style>

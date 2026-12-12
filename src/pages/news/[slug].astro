@@ -1,0 +1,262 @@
+---
+import { render } from 'astro:content';
+
+import Icon from '@/components/Icons/Icon.astro';
+import NewsCard from '@/components/news/NewsCard.astro';
+import NewsCover from '@/components/news/NewsCover.astro';
+import WriterList from '@/components/news/WriterList.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import SideCard from '@/components/SideCard.astro';
+import SideLayout from '@/components/SideLayout.astro';
+import { formatDate, tagSlug } from '@/data/news';
+import Layout from '@/layouts/Layout.astro';
+import { getPosts } from '@/lib/news';
+
+// Only the addresses come from getStaticPaths. The dev server keeps what it returns, so the page reads its
+// content itself on every request, and saved changes show up without a restart.
+export async function getStaticPaths() {
+	const posts = await getPosts();
+	return posts.map((post) => ({ params: { slug: post.id } }));
+}
+
+const posts = await getPosts();
+const post = posts.find(({ id }) => id === Astro.params.slug);
+if (!post) return Astro.rewrite('/404');
+const { title, description, date, updated, tag, cover, coverAlt } = post.data;
+const { Content, headings } = await render(post);
+// The footnotes' heading is only there for screen readers.
+const sections = headings.filter((heading) => heading.depth === 2 && heading.slug !== 'footnote-label');
+const url = new URL(`/news/${post.id}`, Astro.site).toString();
+
+// Posts on the same topic first, then the newest of the rest.
+const others = posts.filter((other) => other.id !== post.id);
+const related = [
+	...others.filter((other) => other.data.tag === tag),
+	...others.filter((other) => other.data.tag !== tag),
+].slice(0, 3);
+
+const share = [
+	{
+		label: 'Share on Bluesky',
+		icon: 'Logos/bluesky-fill',
+		href: `https://bsky.app/intent/compose?${new URLSearchParams({ text: `${title} ${url}` })}`,
+	},
+	{
+		label: 'Share on X',
+		icon: 'Logos/twitter-x-fill',
+		href: `https://x.com/intent/post?${new URLSearchParams({ text: title, url })}`,
+	},
+];
+---
+
+<Layout
+	title={title}
+	{description}
+	image={cover}
+	article={{ published: date, modified: updated, tag }}
+	breadcrumbs={[
+		['News', '/news'],
+		[title, `/news/${post.id}`],
+	]}>
+	<div class="page">
+		<PageHeader {title} subtitle={description} crumbs={[{ label: 'News', href: '/news' }, { label: title }]}>
+			<p class="meta">
+				<a class="tag" href={`/news?tag=${tagSlug(tag)}`}>
+					{tag}
+				</a>
+				<time datetime={date.toISOString()}>{formatDate(date)}</time>
+				<span>{post.minutes} min read</span>
+				{updated && (
+					<span>
+						Updated <time datetime={updated.toISOString()}>{formatDate(updated)}</time>
+					</span>
+				)}
+			</p>
+		</PageHeader>
+
+		{cover && (
+			<figure class="feature">
+				<NewsCover src={cover} alt={coverAlt} {tag} eager />
+			</figure>
+		)}
+
+		<SideLayout asideLast>
+			<Fragment slot="aside">
+				<SideCard title={post.writers.length === 1 ? 'Writer' : 'Writers'}>
+					<WriterList writers={post.writers} />
+				</SideCard>
+				{sections.length > 1 && (
+					<SideCard
+						title="On this page"
+						kind="contents"
+						links={sections.map((heading) => ({ label: heading.text, href: `#${heading.slug}` }))}
+					/>
+				)}
+				<SideCard title="Share this post">
+					<div class="share">
+						<button type="button" class="share-button" data-copy-link={url} aria-label="Copy link" title="Copy link">
+							<Icon name="Business/links-line" size={18} />
+						</button>
+						{share.map(({ label, icon, href }) => (
+							<a class="share-button" {href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}>
+								<Icon name={icon} size={18} />
+							</a>
+						))}
+					</div>
+				</SideCard>
+			</Fragment>
+
+			<article class="markdown">
+				<Content />
+			</article>
+		</SideLayout>
+
+		{related.length > 0 && (
+			<section class="related" aria-labelledby="related-title">
+				<div class="related-head">
+					<h2 id="related-title">Read more</h2>
+					<a href="/news">
+						All news <Icon name="Arrows/arrow-right-line" size={16} />
+					</a>
+				</div>
+				<ul class="cards">
+					{related.map((other) => (
+						<li>
+							<NewsCard post={other} />
+						</li>
+					))}
+				</ul>
+			</section>
+		)}
+	</div>
+</Layout>
+
+<script>
+	for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-link]')) {
+		button.addEventListener('click', async () => {
+			await navigator.clipboard.writeText(button.dataset.copyLink ?? location.href);
+			button.dataset.copied = '';
+			button.setAttribute('aria-label', 'Link copied');
+			button.title = 'Link copied';
+			setTimeout(() => {
+				delete button.dataset.copied;
+				button.setAttribute('aria-label', 'Copy link');
+				button.title = 'Copy link';
+			}, 2000);
+		});
+	}
+</script>
+
+<style>
+	.meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.25rem 1rem;
+		margin-top: 1.25rem;
+		color: var(--text-secondary);
+		font-size: 0.875rem;
+	}
+
+	.tag {
+		color: var(--accent);
+		font-size: 0.75rem;
+		font-weight: 650;
+		letter-spacing: 0.08em;
+		text-decoration: none;
+		text-transform: uppercase;
+	}
+
+	.tag:hover {
+		text-decoration: underline;
+	}
+
+	.feature {
+		margin: 2.5rem 0 0;
+	}
+
+	.feature :global(.cover) {
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-xl);
+	}
+
+	.share {
+		display: flex;
+		gap: 0.5rem;
+	}
+
+	.share-button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 2.5rem;
+		height: 2.5rem;
+		padding: 0;
+		border: 1px solid var(--border-subtle);
+		border-radius: 999px;
+		background: var(--bg-app);
+		color: var(--text-secondary);
+		cursor: pointer;
+		transition:
+			color 0.15s ease,
+			border-color 0.15s ease;
+	}
+
+	.share-button:hover,
+	.share-button[data-copied] {
+		border-color: var(--border-strong);
+		color: var(--text-primary);
+	}
+
+	.share-button[data-copied] {
+		color: var(--success);
+	}
+
+	.related {
+		margin-top: 6rem;
+		padding-top: 2.5rem;
+		border-top: 1px solid var(--border-subtle);
+	}
+
+	.related-head {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1rem;
+	}
+
+	.related-head h2 {
+		font-size: 1.5rem;
+	}
+
+	.related-head a {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25rem;
+		font-size: 0.875rem;
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	.cards {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 2.5rem 1.5rem;
+		margin: 2rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	/* The contents list only helps beside the text, so narrow screens skip it, as on the legal pages. */
+	@media (max-width: 960px) {
+		.page :global(.side-card.contents) {
+			display: none;
+		}
+	}
+
+	@media (max-width: 720px) {
+		.cards {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

@@ -1,0 +1,57 @@
+---
+/** A highlighted note for MDX pages: `<Callout title="Heads up">Text</Callout>`. */
+import Icon from '@/components/Icons/Icon.astro';
+
+export interface Props {
+	title?: string;
+	/** `note` for helpful extras, `important` for things a reader must not miss. */
+	kind?: 'note' | 'important';
+}
+
+const { title, kind = 'note' } = Astro.props;
+const icon = kind === 'important' ? 'System/error-warning-fill' : 'System/information-fill';
+---
+
+<aside class:list={['callout', kind]}>
+	<Icon name={icon} size={20} class="icon" />
+	<div>
+		{title && <p class="title">{title}</p>}
+		<slot />
+	</div>
+</aside>
+
+<style>
+	.callout {
+		display: flex;
+		gap: 0.85rem;
+		margin-block: 1.75rem;
+		padding: 1rem 1.25rem;
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-lg);
+		background: var(--bg-surface);
+	}
+
+	.callout :global(.icon) {
+		flex-shrink: 0;
+		margin-top: 0.15rem;
+		color: var(--text-secondary);
+	}
+
+	.important {
+		border-color: color-mix(in srgb, var(--accent) 45%, var(--border-subtle));
+	}
+
+	.title {
+		margin: 0 0 0.25rem;
+		color: var(--text-primary);
+		font-weight: 650;
+	}
+
+	.callout :global(p) {
+		margin: 0;
+	}
+
+	.callout :global(p + p) {
+		margin-top: 0.5rem;
+	}
+</style>

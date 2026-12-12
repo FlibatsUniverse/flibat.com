@@ -1,0 +1,32 @@
+---
+import ProductView from '@/components/store/ProductView.svelte';
+import Layout from '@/layouts/Layout.astro';
+import { fetchCatalog, fetchProducts, safely } from '@/lib/store/fourthwall';
+import { EMPTY_CATALOG, type StoreCatalog, type StoreProduct } from '@/lib/store/types';
+
+export async function getStaticPaths() {
+	const [products, catalog] = await Promise.all([safely(fetchProducts, []), safely(fetchCatalog, EMPTY_CATALOG)]);
+	return products.map((product) => ({ params: { slug: product.slug }, props: { product, catalog } }));
+}
+
+const { product, catalog } = Astro.props as { product: StoreProduct; catalog: StoreCatalog };
+// The first paragraph of the description, as plain text, for search results and link previews.
+const summary =
+	product.descriptionHtml
+		.replace(/<[^>]+>/g, ' ')
+		.replace(/\s+/g, ' ')
+		.trim()
+		.slice(0, 160) || `${product.name} from the Flibat's Universe store.`;
+---
+
+<Layout
+	title={product.name}
+	description={summary}
+	breadcrumbs={[
+		['Merch', '/merch'],
+		[product.name, `/merch/${product.slug}`],
+	]}>
+	<div class="page">
+		<ProductView client:load product={product} catalog={catalog} />
+	</div>
+</Layout>

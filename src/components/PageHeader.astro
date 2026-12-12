@@ -1,0 +1,47 @@
+---
+/**
+ * The top of every page that is not a hero, so titles start at the same height and size site-wide.
+ * Nested pages pass `crumbs`, which take the place of the space above the title.
+ */
+import Breadcrumbs from './Breadcrumbs.svelte';
+
+export interface Props {
+	title: string;
+	overline?: string;
+	subtitle?: string;
+	crumbs?: { label: string; href?: string }[];
+}
+
+const { title, overline, subtitle, crumbs } = Astro.props;
+---
+
+<header class:list={['page-header', { nested: crumbs }]}>
+	{crumbs && <Breadcrumbs items={crumbs} />}
+	{overline && <p class="p-overline overline">{overline}</p>}
+	<h1>{title}</h1>
+	{subtitle && <p class="p-subtitle">{subtitle}</p>}
+	<slot />
+</header>
+
+<style>
+	/* Without breadcrumbs the title sits 4rem down. With them, the trail fills that same space. */
+	.page-header {
+		padding-top: 4rem;
+	}
+
+	.page-header.nested {
+		padding-top: 1.5rem;
+	}
+
+	.nested :global(.crumbs) {
+		margin-bottom: 1.25rem;
+	}
+
+	.overline {
+		margin-bottom: 0.75rem;
+	}
+
+	h1 {
+		overflow-wrap: anywhere;
+	}
+</style>

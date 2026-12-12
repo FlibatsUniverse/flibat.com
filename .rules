@@ -1,0 +1,69 @@
+# flibat.com Rules
+
+## Issue and PR Guidelines
+
+- Never create an issue.
+- Never create a PR.
+- Do not commit or push unless told to in a message.
+
+## Commits
+
+- Use Conventional Commits for every commit, including merge commits.
+- No co-author trailers.
+- Never force-push main.
+
+## Philosophy
+
+- Solve problem at hand. No refactors unless asked.
+- Smallest diff wins. Three similar lines beat premature helper.
+- Less code with same behavior always wins.
+- Don't over-guard. Check only conditions that can actually occur.
+- Use doc comments, avoid inline comments unless absolutely necessary. Never heading comments like `=== Helper methods ===`.
+- Code should aim to be self-documenting.
+- Delete dead code. Don't comment out.
+- No AI generated notes or explanatory text in code or files.
+- Natural human text in pages, errors and descriptions. No dashes, no robotic phrasing. Descriptions start capitalized, end with period. US spelling: color, not colour.
+- Don't reimplement what Astro, Svelte or the existing `src/components` already provide. Search first.
+- No emojis in code, docs, commit messages or templates.
+
+## Frontend
+
+- Tabs, never spaces. YAML, JSON and Markdown use two spaces.
+- Remix Icon only, through `src/components/Icons/Icon.astro`. Never Heroicons, Lucide or Font Awesome.
+- Pages are Astro. Use Svelte only for parts that need to react in the browser.
+- Colors, fonts and radii come from the tokens in `src/styles/tokens.css`, shared with Aerolith. Never hardcode a color.
+- Every page is static. Nothing here needs a server beyond `server.ts`.
+- Never call external services from the browser, and never add trackers, analytics or third-party embeds.
+
+## Content
+
+- Projects are listed in `src/data/projects.ts`. Keep their descriptions in the same style as the GitHub repo descriptions.
+- Short links such as `/discord` and `/app` live in `src/data/links.ts`.
+- FAQ answers and legal pages are Markdown in `src/content`.
+- Public endpoints belong in Monolith (`api.flibat.com`) and the signed-in app belongs in Aerolith (`app.flibat.com`), never here.
+
+## Security
+
+- `.env` is never needed and never committed.
+- Never log or expose visitor data. `server.ts` only serves files.
+
+## Commands
+
+- `bun dev` runs the site at http://localhost:5150.
+- `bun prepr` runs lint and typecheck.
+- `bun run ci` runs lint, typecheck and a production build.
+- `bun run format` runs Prettier for ts, astro, svelte and md.
+- Production: `bun run build`, then `bun start`.
+
+## Policy
+
+Does NOT get merged:
+
+- Telemetry, analytics, trackers or cookies.
+- Account features, sign-in or anything that belongs in Aerolith.
+- New dependencies without strong justification.
+- Heroicons, Lucide or Font Awesome.
+
+## Edit Tool
+
+The Read tool prints a right arrow between the line number and the file content. Copy the exact whitespace that appears after that arrow. If Edit fails, stop and explain the problem. Do not attempt sed, awk or bash workarounds.

@@ -1,0 +1,62 @@
+---
+/**
+ * Numbered steps for MDX pages. Wrap a Markdown numbered list, with blank lines around it:
+ *
+ * <Steps>
+ *
+ * 1. **First step:** what to do.
+ * 2. **Second step:** what happens next.
+ *
+ * </Steps>
+ */
+---
+
+<div class="steps">
+	<slot />
+</div>
+
+<style>
+	.steps :global(ol) {
+		display: grid;
+		gap: 0;
+		margin: 1.5rem 0;
+		padding: 0;
+		list-style: none;
+		counter-reset: step;
+	}
+
+	.steps :global(li) {
+		position: relative;
+		margin: 0;
+		padding: 0 0 1.5rem 3rem;
+		counter-increment: step;
+	}
+
+	.steps :global(li::before) {
+		content: counter(step);
+		position: absolute;
+		top: -0.1rem;
+		left: 0;
+		display: grid;
+		place-items: center;
+		width: 2rem;
+		height: 2rem;
+		border: 1px solid var(--border-strong);
+		border-radius: 50%;
+		background: var(--bg-surface);
+		color: var(--text-primary);
+		font-size: 0.875rem;
+		font-weight: 650;
+	}
+
+	/* The line joining one step to the next. */
+	.steps :global(li:not(:last-child)::after) {
+		content: '';
+		position: absolute;
+		top: 2.1rem;
+		bottom: 0.2rem;
+		left: calc(1rem - 0.5px);
+		width: 1px;
+		background: var(--border-subtle);
+	}
+</style>

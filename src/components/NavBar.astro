@@ -1,0 +1,147 @@
+---
+import LinkButton from './LinkButton.astro';
+import Logo from './Logo.astro';
+import CartButton from './store/CartButton.svelte';
+
+const navLinks = {
+	projects: 'Projects',
+	news: 'News',
+	merch: 'Merch',
+	faq: 'FAQ',
+	github: 'GitHub',
+};
+
+// Pages build to files like /merch.html, so the extension comes off before comparing.
+const page = Astro.url.pathname.replace(/\.html$/, '').split('/')[1];
+---
+
+<nav>
+	<div class="page nav-content">
+		<a href="/" class="brand" aria-label="Flibat's Universe home">
+			<Logo size={26} />
+			<span>Flibat's Universe</span>
+		</a>
+		<ul>
+			{Object.entries(navLinks).map(([link, display]) => (
+				<li
+					class:list={{
+						wide: link === 'github',
+						roomy: link === 'faq' || link === 'projects',
+						tight: link === 'merch',
+					}}>
+					<a href={`/${link}`} class:list={{ active: page === link }}>
+						{display}
+					</a>
+				</li>
+			))}
+			<li class="bag">
+				<CartButton client:only="svelte" />
+			</li>
+			<li class="cta">
+				<LinkButton href="/app" variant="primary" size="small">
+					Open Aerolith
+				</LinkButton>
+			</li>
+		</ul>
+	</div>
+</nav>
+
+<style>
+	nav {
+		position: sticky;
+		top: 0;
+		z-index: 50;
+		background: color-mix(in srgb, var(--bg-app) 82%, transparent);
+		backdrop-filter: blur(12px);
+		border-bottom: 1px solid var(--border-subtle);
+	}
+
+	.nav-content {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		height: 64px;
+		gap: 1rem;
+	}
+
+	.brand {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.6rem;
+		color: var(--text-primary);
+		font-weight: 650;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	ul {
+		display: flex;
+		align-items: center;
+		gap: 0.25rem;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	li > a:not(.button) {
+		display: block;
+		padding: 0.4rem 0.75rem;
+		border-radius: var(--radius-md);
+		color: var(--text-secondary);
+		font-size: 0.9375rem;
+		font-weight: 500;
+		text-decoration: none;
+		transition:
+			color 0.15s ease,
+			background 0.15s ease;
+	}
+
+	li > a:not(.button):hover,
+	.active {
+		color: var(--text-primary) !important;
+		background: var(--bg-hover);
+	}
+
+	.cta {
+		margin-left: 0.5rem;
+	}
+
+	/* Holds the cart button's space while it loads, so the nav does not jump. */
+	.bag {
+		display: flex;
+		width: 2.25rem;
+		height: 2.25rem;
+	}
+
+	/* Links drop away as the screen narrows. Each stays reachable from the footer. */
+	@media (max-width: 760px) {
+		.brand span {
+			display: none;
+		}
+
+		.wide {
+			display: none;
+		}
+
+		li > a:not(.button) {
+			padding-inline: 0.5rem;
+		}
+
+		.cta {
+			margin-left: 0.25rem;
+		}
+	}
+
+	@media (max-width: 500px) {
+		.roomy {
+			display: none;
+		}
+	}
+
+	/* The cart button still opens the store's bag here. */
+	@media (max-width: 360px) {
+		.tight {
+			display: none;
+		}
+	}
+</style>

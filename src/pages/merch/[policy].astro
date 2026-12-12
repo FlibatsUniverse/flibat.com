@@ -1,0 +1,63 @@
+---
+import PageHeader from '@/components/PageHeader.astro';
+import SideCard from '@/components/SideCard.astro';
+import SideLayout from '@/components/SideLayout.astro';
+import Layout from '@/layouts/Layout.astro';
+import { fetchPage, safely } from '@/lib/store/fourthwall';
+import { SHOP_URL, SUPPORTERS_URL } from '@/lib/store/types';
+
+export async function getStaticPaths() {
+	/** The store's own policies, written in the Fourthwall dashboard and copied in at build time. */
+	const POLICIES = {
+		returns: 'returns-faq',
+		privacy: 'privacy-policy',
+		terms: 'terms-of-service',
+	} as const;
+	return Promise.all(
+		Object.entries(POLICIES).map(async ([policy, handle]) => ({
+			params: { policy },
+			props: { handle, page: await safely(() => fetchPage(handle), null) },
+		})),
+	);
+}
+
+const { handle, page } = Astro.props;
+const title = page?.title ?? 'Store policy';
+---
+
+<Layout
+	title={title}
+	description={page?.description || `The ${title.toLowerCase()} for the Flibat's Universe store.`}
+	breadcrumbs={[
+		['Merch', '/merch'],
+		[title, Astro.url.pathname],
+	]}>
+	<div class="page">
+		<PageHeader {title} crumbs={[{ label: 'Merch', href: '/merch' }, { label: title }]} />
+
+		<SideLayout asideLast>
+			<Fragment slot="aside">
+				<SideCard
+					title="Store help"
+					links={[
+						{ label: 'Returns and refunds', href: '/merch/returns' },
+						{ label: 'Store privacy policy', href: '/merch/privacy' },
+						{ label: 'Store terms of service', href: '/merch/terms' },
+						{ label: 'Memberships', href: SUPPORTERS_URL },
+						{ label: 'Contact us', href: '/contact' },
+					]}
+				/>
+				<SideCard title="Back to the store" links={[{ label: 'Shop all merch', href: '/merch' }]} />
+			</Fragment>
+
+			{page ? (
+				<article class="markdown" set:html={page.html} />
+			) : (
+				<p class="p-subtitle">
+					We could not load this page right now. Read it on{' '}
+					<a href={`${SHOP_URL}/pages/${handle}`}>our Fourthwall store</a>.
+				</p>
+			)}
+		</SideLayout>
+	</div>
+</Layout>

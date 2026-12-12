@@ -1,0 +1,52 @@
+{
+  "name": "flibat.com",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "description": "Official website of FlibatsUniverse, home of Aerolith and our other projects",
+  "scripts": {
+    "dev": "bun --bun astro dev",
+    "build": "astro build",
+    "start": "bun ./server.ts",
+    "preview": "bun run build && bun start",
+    "lint": "eslint src server.ts astro.config.ts --max-warnings 0",
+    "check-types": "astro check",
+    "prepr": "bun run lint && bun run check-types",
+    "ci": "bun run lint && bun run check-types && bun run build",
+    "format": "prettier --write \"**/*.{ts,astro,svelte,md,mdx}\"",
+    "format:check": "prettier --check \"**/*.{ts,astro,svelte,md,mdx}\""
+  },
+  "dependencies": {
+    "@astrojs/markdown-satteri": "^0.5.0",
+    "@astrojs/mdx": "^8.2.0",
+    "@astrojs/sitemap": "^3.7.8",
+    "@astrojs/svelte": "^9.1.7",
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "astro": "^7.5.1",
+    "elysia": "1.4.32",
+    "remixicon": "^4.9.1",
+    "satteri": "0.11.7",
+    "svelte": "^5.60.2",
+    "ultrahtml": "1.7.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@eslint/js": "^9",
+    "@types/bun": "^1.4.5",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-astro": "^3.2.3",
+    "eslint-plugin-only-warn": "^1.2.1",
+    "eslint-plugin-prettier": "^5.5.7",
+    "eslint-plugin-simple-import-sort": "^14.0.0",
+    "eslint-plugin-svelte": "^3.24.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "prettier-plugin-astro": "^1.1.2",
+    "prettier-plugin-svelte": "^4.2.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "^8.75.0"
+  }
+}
