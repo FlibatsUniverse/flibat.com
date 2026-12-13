@@ -6,6 +6,8 @@ extend-exclude = [
   "**/.nuxt/",
   "**/.next/",
   "bun.lock",
+  # GitHub's list of language names and colors.
+  "src/scripts/languageColors.json",
 ]
 
 [default.extend-words]

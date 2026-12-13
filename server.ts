@@ -113,9 +113,18 @@ async function site(pathname: string) {
 	return new Response(file, { headers: { ...headers, ...policy, 'cache-control': cacheControl } });
 }
 
+/** The site lives on www. Cloudflare redirects the bare domain first; this covers requests that reach us anyway. */
+function toWww(request: Request) {
+	const url = new URL(request.url);
+	const host = (request.headers.get('host') ?? url.host).toLowerCase();
+	if (host !== 'flibat.com' && host !== 'flibat.com:443') return;
+	return Response.redirect(`https://www.flibat.com${url.pathname}${url.search}`, 301);
+}
+
 /** The whole server: a health check for Coolify, the store API and the site. */
 export function createApp() {
 	return new Elysia()
+		.onRequest(({ request }) => toWww(request))
 		.get('/health', () => new Response('ok'))
 		.use(store)
 		.all('/*', ({ request }) => site(new URL(request.url).pathname));
